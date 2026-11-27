@@ -5,206 +5,739 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="日文單字庫">
+<meta name="apple-mobile-web-app-title" content="日文學習簿">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#2f3f8f">
-<title>康嘅日文單字庫</title>
+<meta name="theme-color" content="#F9F7F2">
+<title>康嘅日文學習簿</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Noto+Sans+HK:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700&family=Noto+Sans+HK:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#f3f4f6;
-  --card:#ffffff;
-  --ink:#1c2340;
-  --muted:#5d6480;
-  --line:#dde0ea;
-  --indigo:#2f3f8f;
-  --indigo-soft:#e6e9f7;
-  --shu:#c8392b;
-  --shu-soft:#fbe8e5;
-  --ok:#2e7d4f;
-  --ok-soft:#e3f2e8;
+  --paper:#F9F7F2;
+  --paper-alt:#F2EFE8;
+  --card:#FFFDF9;
+  --ink:#1F2421;
+  --muted:#6B6A65;
+  --line:#E5E0D5;
+  --line-strong:#D4CEC0;
+  --indigo:#264653;
+  --indigo-deep:#1D3557;
+  --indigo-soft:#EBF1F3;
+  --shu:#C84B31;
+  --shu-soft:#F9ECE8;
+  --ok:#2D6A4F;
+  --ok-soft:#E8F3EC;
+  --amber:#9A6B2F;
+  --amber-soft:#F7F0E2;
+  --shadow:0 2px 10px rgba(31,36,33,.04);
+  --jp-serif:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
   --jp:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;
   --body:"Noto Sans HK","PingFang HK","Microsoft JhengHei",sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --paper:#12152a;--card:#1b1f38;--ink:#e8eaf6;--muted:#a3a9c6;--line:#2d3356;
-    --indigo:#8fa0ff;--indigo-soft:#262d55;--shu:#ff7b6b;--shu-soft:#3d2026;--ok:#6fd39a;--ok-soft:#1d3a2b;
+    --paper:#18191C;
+    --paper-alt:#1E2025;
+    --card:#222429;
+    --ink:#EAE6DF;
+    --muted:#9D9A93;
+    --line:#32353D;
+    --line-strong:#434752;
+    --indigo:#88B3C2;
+    --indigo-deep:#A5C9D6;
+    --indigo-soft:#253339;
+    --shu:#E57A62;
+    --shu-soft:#3B2520;
+    --ok:#74C69D;
+    --ok-soft:#1E3329;
+    --amber:#DFB16B;
+    --amber-soft:#342B1E;
+    --shadow:0 2px 12px rgba(0,0,0,.22);
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --paper:#12152a;--card:#1b1f38;--ink:#e8eaf6;--muted:#a3a9c6;--line:#2d3356;
-  --indigo:#8fa0ff;--indigo-soft:#262d55;--shu:#ff7b6b;--shu-soft:#3d2026;--ok:#6fd39a;--ok-soft:#1d3a2b;
+  --paper:#18191C;
+  --paper-alt:#1E2025;
+  --card:#222429;
+  --ink:#EAE6DF;
+  --muted:#9D9A93;
+  --line:#32353D;
+  --line-strong:#434752;
+  --indigo:#88B3C2;
+  --indigo-deep:#A5C9D6;
+  --indigo-soft:#253339;
+  --shu:#E57A62;
+  --shu-soft:#3B2520;
+  --ok:#74C69D;
+  --ok-soft:#1E3329;
+  --amber:#DFB16B;
+  --amber-soft:#342B1E;
+  --shadow:0 2px 12px rgba(0,0,0,.22);
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
-.wrap{max-width:980px;margin:0 auto;padding:20px 16px 60px}
-header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
-h1{font-family:var(--jp);font-size:26px;margin:0;letter-spacing:.02em;text-wrap:balance}
-h1 small{display:block;font-family:var(--body);font-size:13px;color:var(--muted);font-weight:400;letter-spacing:0}
-.stats{display:flex;gap:8px;flex-wrap:wrap}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-variant-numeric:tabular-nums;text-align:center;min-width:76px}
-.stat b{display:block;font-size:20px;font-family:var(--jp)}
-.stat span{font-size:12px;color:var(--muted)}
-.stat.weak b{color:var(--shu)}
+html,body{margin:0;overflow-x:hidden}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--body);
+  font-size:15px;
+  line-height:1.6;
+  padding-top:env(safe-area-inset-top);
+  padding-bottom:env(safe-area-inset-bottom);
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:920px;margin:0 auto;padding:24px 18px 72px}
+
+/* Editorial Header */
+header{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:14px;
+  padding-bottom:16px;
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;flex-direction:column;gap:2px}
+.kicker{
+  font-size:11px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+  font-weight:500;
+}
+h1{
+  font-family:var(--jp-serif);
+  font-size:26px;
+  font-weight:700;
+  margin:0;
+  letter-spacing:.04em;
+  line-height:1.25;
+  color:var(--ink);
+}
+h1 small{
+  display:block;
+  font-family:var(--body);
+  font-size:12.5px;
+  color:var(--muted);
+  font-weight:400;
+  letter-spacing:.01em;
+  margin-top:3px;
+}
+.hdr-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.stats{display:flex;gap:14px;align-items:center;padding:4px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.stat{display:flex;align-items:baseline;gap:5px;font-variant-numeric:tabular-nums}
+.stat b{font-family:var(--jp);font-size:16px;font-weight:700;color:var(--ink)}
+.stat span{font-size:11.5px;color:var(--muted)}
 .stat.ok b{color:var(--ok)}
-.tabs{display:flex;gap:6px;margin:6px 0 12px}
-.tab{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
-.tab[aria-selected="true"]{background:var(--indigo);color:#fff;border-color:var(--indigo)}
-:root[data-theme="dark"] .tab[aria-selected="true"]{color:#12152a}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tab[aria-selected="true"]{color:#12152a}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
-.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.row label.lbl{font-size:12px;color:var(--muted);min-width:44px}
-.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:4px 11px;font:inherit;font-size:13px;cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--indigo-soft);border-color:var(--indigo);color:var(--indigo);font-weight:700}
-.chip.shu[aria-pressed="true"]{background:var(--shu-soft);border-color:var(--shu);color:var(--shu)}
-input[type=search]{flex:1;min-width:180px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit}
+.stat.weak b{color:var(--shu)}
+.icon-btn{
+  border:1px solid var(--line);
+  background:var(--card);
+  color:var(--ink);
+  border-radius:8px;
+  padding:6px 10px;
+  font:inherit;
+  font-size:13px;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  min-height:34px;
+}
+.icon-btn:hover{border-color:var(--indigo);color:var(--indigo)}
+
+/* Editorial Underline Tabs */
+.tabs{
+  display:flex;
+  gap:4px;
+  margin:0 0 18px;
+  border-bottom:1px solid var(--line);
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  position:relative;
+  border:none;
+  background:transparent;
+  color:var(--muted);
+  padding:12px 16px 11px;
+  font-family:var(--body);
+  font-size:15px;
+  font-weight:500;
+  cursor:pointer;
+  white-space:nowrap;
+  border-bottom:2px solid transparent;
+  margin-bottom:-1px;
+}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{
+  color:var(--indigo-deep);
+  font-weight:700;
+  border-bottom-color:var(--indigo);
+}
+
+/* Filter Panel & Collapsible Drawer */
+.panel{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:14px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  box-shadow:var(--shadow);
+  margin-bottom:16px;
+}
+.panel[hidden]{display:none}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.row label.lbl{font-size:12px;color:var(--muted);min-width:36px;font-weight:500}
+.chip{
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--muted);
+  border-radius:999px;
+  padding:4px 11px;
+  font:inherit;
+  font-size:13px;
+  cursor:pointer;
+  min-height:30px;
+}
+.chip:hover{border-color:var(--line-strong);color:var(--ink)}
+.chip[aria-pressed="true"]{
+  background:var(--indigo-soft);
+  border-color:var(--indigo);
+  color:var(--indigo-deep);
+  font-weight:700;
+}
+.chip.shu[aria-pressed="true"]{
+  background:var(--shu-soft);
+  border-color:var(--shu);
+  color:var(--shu);
+}
+input[type=search]{
+  flex:1;
+  min-width:170px;
+  border:1px solid var(--line);
+  background:var(--paper);
+  color:var(--ink);
+  border-radius:8px;
+  padding:8px 12px;
+  font:inherit;
+  font-size:14px;
+}
+input[type=search]::placeholder{color:var(--muted)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
-.count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-.group h2{font-family:var(--jp);font-size:17px;margin:22px 0 8px;display:flex;align-items:baseline;gap:8px;text-wrap:balance}
+
+.drawer{border-top:1px dashed var(--line);padding-top:8px}
+.drawer summary{
+  cursor:pointer;
+  font-size:13px;
+  color:var(--indigo);
+  font-weight:500;
+  list-style:none;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  user-select:none;
+}
+.drawer summary::-webkit-details-marker{display:none}
+.drawer[open] summary .chev{transform:rotate(180deg)}
+.chev{display:inline-block;font-size:11px;transition:transform .15s}
+.drawer-body{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+.panel-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.count{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* Vocab List */
+.group h2{
+  font-family:var(--jp-serif);
+  font-size:18px;
+  font-weight:700;
+  margin:24px 0 10px;
+  padding-bottom:6px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+}
 .group h2 .n{font-size:12px;color:var(--muted);font-family:var(--body);font-weight:400}
-.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
-.w{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;position:relative}
-.w.weak{border-left:4px solid var(--shu)}
-.w.known{opacity:.62}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:10px}
+.w{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:12px 13px;
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:3px 10px;
+  position:relative;
+  box-shadow:var(--shadow);
+}
+.w.weak{border-left:3px solid var(--shu)}
+.w.known{opacity:.66}
 .w .kana{font-family:var(--jp);font-size:20px;font-weight:700;line-height:1.25}
-.w .kanji{font-family:var(--jp);font-size:14px;color:var(--muted);margin-left:6px;font-weight:500}
-.w .ro{font-size:12px;color:var(--muted);letter-spacing:.02em}
-.w .mean{grid-column:1/2;font-size:15px}
-.w .hook{grid-column:1/3;font-size:12.5px;color:var(--muted);background:var(--paper);border-radius:8px;padding:4px 8px;margin-top:4px}
-.w .tags{grid-column:1/3;display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-.tag{font-size:11px;border-radius:6px;padding:1px 6px;background:var(--indigo-soft);color:var(--indigo)}
+.w .kanji{font-family:var(--jp-serif);font-size:14.5px;color:var(--muted);margin-left:6px;font-weight:500}
+.w .ro{font-size:11.5px;color:var(--muted);letter-spacing:.03em}
+.w .mean{grid-column:1/2;font-size:15px;margin-top:2px}
+.w .hook{
+  grid-column:1/3;
+  font-size:12.5px;
+  color:var(--muted);
+  background:var(--paper);
+  border-radius:6px;
+  padding:5px 8px;
+  margin-top:4px;
+}
+.w .tags{grid-column:1/3;display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.tag{font-size:11px;border-radius:4px;padding:1px 6px;background:var(--indigo-soft);color:var(--indigo-deep)}
 .tag.l{background:transparent;border:1px solid var(--line);color:var(--muted)}
 .tag.w{background:var(--shu-soft);color:var(--shu)}
-.know{grid-row:1/3;grid-column:2;align-self:start;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;font:inherit;font-size:12px;padding:3px 8px;cursor:pointer;white-space:nowrap}
-.know[aria-pressed="true"]{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
-.empty{text-align:center;color:var(--muted);padding:40px 10px}
-/* flashcards */
-.fc{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:16px}
-.card{width:100%;max-width:520px;min-height:240px;background:var(--card);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;cursor:pointer;box-shadow:0 6px 24px rgba(30,40,90,.08)}
-.card .big{font-family:var(--jp);font-size:40px;font-weight:700;line-height:1.2}
+
+/* Hanko Stationery Stamps */
+.acts{grid-row:1/3;grid-column:2;align-self:start;display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+.know,.flag{
+  font-family:var(--jp-serif);
+  border:1px dashed var(--line-strong);
+  background:transparent;
+  color:var(--muted);
+  border-radius:5px;
+  font-size:11.5px;
+  padding:3px 7px;
+  cursor:pointer;
+  white-space:nowrap;
+  letter-spacing:.04em;
+  transition:all .15s;
+}
+.know:hover{border-color:var(--ok);color:var(--ok)}
+.know[aria-pressed="true"]{
+  border-style:solid;
+  border-width:1.5px;
+  border-color:var(--ok);
+  background:var(--ok-soft);
+  color:var(--ok);
+  font-weight:700;
+}
+.flag:hover{border-color:var(--shu);color:var(--shu)}
+.flag[aria-pressed="true"]{
+  border-style:solid;
+  border-width:1.5px;
+  border-color:var(--shu);
+  background:var(--shu-soft);
+  color:var(--shu);
+  font-weight:700;
+  transform:rotate(-2deg);
+}
+
+.empty{text-align:center;color:var(--muted);padding:44px 12px;font-size:14.5px}
+
+/* Flashcards */
+.fc{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:8px}
+.card{
+  width:100%;
+  max-width:540px;
+  min-height:250px;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:28px 24px;
+  text-align:center;
+  cursor:pointer;
+  box-shadow:0 6px 24px rgba(31,36,33,.06);
+}
+.card .big{font-family:var(--jp-serif);font-size:38px;font-weight:700;line-height:1.25}
 .card .sub{color:var(--muted)}
-.card .ans{display:flex;flex-direction:column;gap:6px;align-items:center}
-.card .hint{font-size:12px;color:var(--muted)}
+.card .ans{display:flex;flex-direction:column;gap:6px;align-items:center;width:100%}
+.card .hint{font-size:12px;color:var(--muted);margin-top:6px}
 .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.btn{border:none;border-radius:10px;padding:11px 20px;font:inherit;font-weight:700;cursor:pointer}
-.btn.no{background:var(--shu-soft);color:var(--shu)}
-.btn.yes{background:var(--ok-soft);color:var(--ok)}
-.btn.plain{background:var(--indigo-soft);color:var(--indigo)}
-.prog{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-/* quiz */
-.qz{max-width:560px;margin:16px auto 0;display:flex;flex-direction:column;gap:12px}
-.qbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px}
-.qbox .q{font-size:20px;font-weight:700;text-align:center}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.opt{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:12px 8px;font-family:var(--jp);font-size:17px;cursor:pointer}
-.opt.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.btn{
+  border:1px solid transparent;
+  border-radius:8px;
+  padding:10px 18px;
+  font:inherit;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+  min-height:40px;
+}
+.btn.no{background:var(--shu-soft);color:var(--shu);border-color:var(--shu)}
+.btn.yes{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.btn.plain{background:var(--indigo-soft);color:var(--indigo-deep);border-color:var(--indigo)}
+.btn.solid{background:var(--indigo);color:#FFFDF9}
+.btn:disabled{opacity:.55;cursor:default}
+.prog{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+
+/* Quiz */
+.qz{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.qsetup{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px 14px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  box-shadow:var(--shadow);
+}
+.qbox{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:22px 20px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  box-shadow:var(--shadow);
+}
+.qbox .q{font-family:var(--jp-serif);font-size:24px;font-weight:700;text-align:center;line-height:1.35}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.opt{
+  border:1px solid var(--line);
+  background:var(--paper);
+  color:var(--ink);
+  border-radius:9px;
+  padding:13px 10px;
+  font-family:var(--jp);
+  font-size:17px;
+  cursor:pointer;
+  min-height:48px;
+}
+.opt:hover:not(.right):not(.wrong){border-color:var(--indigo);background:var(--card)}
+.opt.zh{font-family:var(--body);font-size:15px}
+.opt.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:700}
 .opt.wrong{background:var(--shu-soft);border-color:var(--shu);color:var(--shu)}
-.fb{font-size:13px;color:var(--muted);text-align:center;min-height:20px}
-@media (max-width:420px){.opts{grid-template-columns:1fr}.card .big{font-size:32px}.panel{position:static}}
-@media (prefers-reduced-motion:no-preference){.card,.opt,.chip{transition:background .15s,border-color .15s}}
-.say{border:none;background:var(--indigo-soft);color:var(--indigo);border-radius:999px;width:28px;height:28px;font-size:14px;line-height:1;cursor:pointer;margin-left:6px;vertical-align:middle;padding:0}
-.say.lg{width:40px;height:40px;font-size:20px}
-.say.xl{width:84px;height:84px;font-size:38px;margin:0}
-.acts{grid-row:1/3;grid-column:2;align-self:start;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
-.acts .know{grid-row:auto;grid-column:auto}
-.flag{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;font:inherit;font-size:12px;padding:2px 8px;cursor:pointer}
-.flag[aria-pressed="true"]{background:var(--shu-soft);color:var(--shu);border-color:var(--shu)}
+.fb{font-size:13.5px;color:var(--muted);text-align:center;min-height:20px;line-height:1.6}
+.qscore-ring{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0}
+.qscore-big{font-family:var(--jp-serif);font-size:36px;font-weight:700;color:var(--indigo-deep)}
+.qscore-pct{font-size:14px;color:var(--muted)}
+
+/* Audio Buttons */
+.say{
+  border:1px solid var(--line);
+  background:var(--paper);
+  color:var(--indigo);
+  border-radius:999px;
+  width:28px;
+  height:28px;
+  font-size:13px;
+  line-height:1;
+  cursor:pointer;
+  margin-left:6px;
+  vertical-align:middle;
+  padding:0;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.say:hover{border-color:var(--indigo);background:var(--indigo-soft)}
+.say.lg{width:38px;height:38px;font-size:18px}
+.say.xl{width:76px;height:76px;font-size:34px;margin:0}
+
+/* Hooks & Tips */
 .w .hook b{font-weight:700}
 .w .hook.br,.hooks .hook.br{border-left:3px solid var(--indigo);color:var(--ink)}
 .w .hook.ffk,.hooks .hook.ffk{border-left:3px solid var(--shu);color:var(--ink)}
 .w .hook.sh,.hooks .hook.sh{border-left:3px solid var(--ok);color:var(--ink)}
 .w .hook.te{background:var(--indigo-soft);color:var(--ink)}
-.w .hook.te b{font-family:var(--jp);font-size:15px;color:var(--indigo)}
+.w .hook.te b{font-family:var(--jp);font-size:15px;color:var(--indigo-deep)}
 .dim{color:var(--muted);font-size:11.5px}
 .jpch{font-family:var(--jp);font-weight:700;font-size:15px}
 .hooks{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left}
-.hooks .hook{font-size:12.5px;color:var(--muted);background:var(--paper);border-radius:8px;padding:4px 8px}
-.tip{background:var(--indigo-soft);border-radius:10px;padding:8px 12px;font-size:13.5px;margin:16px 0 0}
+.hooks .hook{font-size:12.5px;color:var(--muted);background:var(--paper);border-radius:6px;padding:5px 8px}
+.tip{background:var(--indigo-soft);border-left:3px solid var(--indigo);border-radius:8px;padding:10px 14px;font-size:13.5px;margin:0 0 12px}
 .tip b{font-family:var(--jp)}
-.rules{font-size:13px;color:var(--muted)}
-.rules summary{cursor:pointer;color:var(--indigo);font-weight:700}
+.rules{font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+.rules summary{cursor:pointer;color:var(--indigo);font-weight:500}
 .rules ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
 .rules b{color:var(--ink)}
-.bkbtn{cursor:pointer;font:inherit;color:var(--ink)}
-.bkbtn:hover{border-color:var(--indigo)}
-.opt.zh{font-family:var(--body);font-size:15px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-size:13.5px;max-width:90vw;z-index:30;box-shadow:0 6px 24px rgba(0,0,0,.25)}
-.modal{position:fixed;inset:0;background:rgba(10,14,40,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+
+/* Grammar & Reading Hub */
+.g-bar{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:14px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  box-shadow:var(--shadow);
+  margin-bottom:18px;
+}
+.subtabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:3px;gap:3px}
+.seg button{
+  border:none;
+  background:transparent;
+  color:var(--muted);
+  padding:6px 14px;
+  border-radius:6px;
+  font:inherit;
+  font-size:13.5px;
+  font-weight:500;
+  cursor:pointer;
+}
+.seg button[aria-pressed="true"]{
+  background:var(--card);
+  color:var(--indigo-deep);
+  font-weight:700;
+  box-shadow:0 1px 3px rgba(0,0,0,.08);
+}
+.g-list{display:flex;flex-direction:column;gap:14px}
+.gcard{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:16px 18px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  box-shadow:var(--shadow);
+}
+.ghead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.gtitle{font-family:var(--jp-serif);font-size:19px;font-weight:700;margin:0;color:var(--ink);line-height:1.3}
+.gbadge{
+  font-size:11.5px;
+  padding:2px 8px;
+  border-radius:999px;
+  background:var(--indigo-soft);
+  color:var(--indigo-deep);
+  font-weight:700;
+  white-space:nowrap;
+}
+.gformula{
+  font-family:var(--jp);
+  font-size:14.5px;
+  font-weight:700;
+  background:var(--paper);
+  border-left:3px solid var(--indigo);
+  padding:7px 11px;
+  border-radius:6px;
+  color:var(--indigo-deep);
+}
+.gexp{font-size:14.5px;color:var(--ink);margin:0;line-height:1.65}
+.gpit{
+  font-size:13px;
+  background:var(--shu-soft);
+  border-left:3px solid var(--shu);
+  color:var(--ink);
+  padding:7px 11px;
+  border-radius:6px;
+  line-height:1.55;
+}
+.gpit b{color:var(--shu)}
+.gexs{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.gex{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:9px 12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:10px;
+}
+.gex-jp{font-family:var(--jp-serif);font-size:16.5px;line-height:1.85;color:var(--ink)}
+.gex-zh{font-size:13px;color:var(--muted);margin-top:2px}
+ruby rt{font-family:var(--jp);font-size:10.5px;color:var(--muted);font-weight:400}
+.hide-furi ruby rt{display:none}
+
+/* Contextual Stories */
+.scard{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:20px 20px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  box-shadow:var(--shadow);
+}
+.shead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px}
+.stitle{font-family:var(--jp-serif);font-size:21px;font-weight:700;margin:0;line-height:1.4}
+.ssub{font-size:13.5px;color:var(--muted);margin-top:2px}
+.stags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.slines{display:flex;flex-direction:column;gap:10px}
+.sline{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:11px 13px;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:10px;
+}
+.sline-body{flex:1;min-width:0}
+.spkr{
+  display:inline-block;
+  font-size:11.5px;
+  font-weight:700;
+  color:var(--indigo-deep);
+  background:var(--indigo-soft);
+  padding:1px 7px;
+  border-radius:4px;
+  margin-bottom:4px;
+}
+.sjp{font-family:var(--jp-serif);font-size:17px;line-height:1.95;color:var(--ink)}
+.szh{font-size:13.5px;color:var(--muted);margin-top:4px;padding-top:4px;border-top:1px dashed var(--line)}
+.hide-zh .szh{display:none}
+.vhl{
+  border-bottom:1.5px dotted var(--indigo);
+  cursor:pointer;
+  padding:0 1px;
+  border-radius:2px;
+}
+.vhl:hover,.vhl:focus{background:var(--indigo-soft)}
+.vpop{
+  margin-top:6px;
+  font-size:12.5px;
+  background:var(--amber-soft);
+  color:var(--ink);
+  border-left:3px solid var(--amber);
+  padding:5px 9px;
+  border-radius:5px;
+}
+
+/* Toast & Modal */
+.toast{
+  position:fixed;
+  left:50%;
+  bottom:24px;
+  transform:translateX(-50%);
+  background:var(--ink);
+  color:var(--paper);
+  padding:10px 16px;
+  border-radius:9px;
+  font-size:13.5px;
+  max-width:90vw;
+  z-index:30;
+  box-shadow:0 6px 24px rgba(0,0,0,.22);
+}
+.modal{position:fixed;inset:0;background:rgba(15,17,20,.52);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
 .modal[hidden],.toast[hidden]{display:none}
-.mbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;width:100%;max-width:520px;max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
-.mbox h2{margin:0;font-size:19px}
+.mbox{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:20px;
+  width:100%;
+  max-width:520px;
+  max-height:90vh;
+  overflow:auto;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.mbox h2{margin:0;font-family:var(--jp-serif);font-size:19px}
 .mbox .sub{margin:0;font-size:13px;color:var(--muted)}
 .mbox label{font-size:12px;color:var(--muted)}
-.mbox textarea{width:100%;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:8px 10px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.mbox textarea{
+  width:100%;
+  border:1px solid var(--line);
+  background:var(--paper);
+  color:var(--ink);
+  border-radius:8px;
+  padding:8px 10px;
+  font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;
+  resize:vertical;
+}
+
+@media (max-width:520px){
+  .wrap{padding:16px 13px 64px}
+  h1{font-size:22px}
+  .opts{grid-template-columns:1fr}
+  .card .big{font-size:32px}
+  .tab{padding:11px 12px 10px;font-size:14px}
+  .stats{gap:10px;padding:4px 10px}
+  .scard{padding:15px 14px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .card,.opt,.chip,.tab,.btn{transition:background .15s,border-color .15s,color .15s}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>日文單字庫<small>Genki I 第 1–7 課＋附錄（第 7 課已更新）</small></h1>
-    <div class="stats">
-      <div class="stat"><b id="sTotal">0</b><span>總字數</span></div>
-      <div class="stat ok"><b id="sKnown">0</b><span>已記熟</span></div>
-      <div class="stat weak"><b id="sWeak">0</b><span>⚠ 弱點字</span></div>
-      <button class="stat bkbtn" id="bkOpen" aria-haspopup="dialog"><b>💾</b><span>備份／還原</span></button>
+    <div class="brand">
+      <span class="kicker">GENKI I · NOTEBOOK</span>
+      <h1>日文單字庫<small>Genki I 第 1–7 課＋附錄（單字・文法・閱讀）</small></h1>
+    </div>
+    <div class="hdr-right">
+      <div class="stats" aria-label="學習進度">
+        <div class="stat"><b id="sTotal">0</b><span>總字數</span></div>
+        <div class="stat ok"><b id="sKnown">0</b><span>記熟</span></div>
+        <div class="stat weak"><b id="sWeak">0</b><span>弱點</span></div>
+      </div>
+      <button class="icon-btn" id="themeBtn" aria-label="切換深淺色主題" title="切換深淺色主題">☾</button>
+      <button class="icon-btn" id="bkOpen" aria-haspopup="dialog" title="備份或還原進度">備份</button>
     </div>
   </header>
 
-  <div class="tabs" role="tablist">
-    <button class="tab" role="tab" id="t-list" aria-selected="true">📚 字庫</button>
-    <button class="tab" role="tab" id="t-card" aria-selected="false">🃏 字卡</button>
-    <button class="tab" role="tab" id="t-quiz" aria-selected="false">🎯 小測</button>
-  </div>
+  <nav class="tabs" role="tablist" aria-label="學習模式">
+    <button class="tab" role="tab" id="t-list" aria-selected="true">字庫</button>
+    <button class="tab" role="tab" id="t-card" aria-selected="false">字卡</button>
+    <button class="tab" role="tab" id="t-quiz" aria-selected="false">小測</button>
+    <button class="tab" role="tab" id="t-gram" aria-selected="false">文法・閱讀</button>
+  </nav>
 
-  <div class="panel">
-    <div class="row"><label class="lbl">分類</label><div class="row" id="groupBy"></div></div>
-    <div class="row"><label class="lbl">課數</label><div class="row" id="lessons"></div></div>
-    <div class="row" id="subRow"><label class="lbl" id="subLbl">詞性</label><div class="row" id="subs"></div></div>
+  <section class="panel" id="vocabPanel" aria-label="單字篩選">
     <div class="row">
       <input type="search" id="q" placeholder="搜尋：日文、羅馬字或中文…（例：たべ、eat、食）">
       <button class="chip shu" id="fWeak" aria-pressed="false">⚠ 只睇弱點</button>
       <button class="chip" id="fUnknown" aria-pressed="false">只睇未記熟</button>
     </div>
-    <div class="row">
-      <label class="lbl">粵語</label>
-      <button class="chip" id="fBridge" aria-pressed="false">🔗 粵音橋</button>
-      <button class="chip" id="fFF" aria-pressed="false">🎭 假朋友</button>
-      <button class="chip" id="fSlow" aria-pressed="false">🐢 慢速發音</button>
-    </div>
-    <details class="rules"><summary>粵語 → 日文音讀 規律（撳開睇）</summary>
-      <ul>
-        <li><b>m → b</b>：晩 maan → ばん、聞 man → ぶん、帽 mou → ぼう</li>
-        <li><b>ng 開頭 → g</b>：銀 ngan → ぎん、五 ng → ご、午 ng → ご</li>
-        <li><b>ng 收尾 → い／う（長音）</b>：生 saang → せい、英 jing → えい、停 ting → てい、東 dung → とう</li>
-        <li><b>入聲 k → く／き</b>：學 hok → がく、肉 juk → にく、歷 lik → れき</li>
-        <li><b>入聲 t → つ／ち</b>：月 jyut → げつ、筆 bat → ひつ、日 jat → にち</li>
-        <li><b>入聲 p → 長音</b>：十 sap → じゅう、合 hap → ごう</li>
-        <li><b>入聲字喺前面 → っ</b>：學校 がっこう、雜誌 ざっし、八千 はっせん、六百 ろっぴゃく</li>
-        <li><b>ん 後面變濁音</b>：三千 さんぜん、三百 さんびゃく</li>
-        <li>呢啲規律淨係幫到「音讀」（漢字詞）。訓讀（たべる、ともだち）、助詞、動詞變化幫唔到，要靠練。</li>
-      </ul>
+    <div class="row"><label class="lbl">課數</label><div class="row" id="lessons"></div></div>
+    <details class="drawer" id="filterDrawer">
+      <summary>篩選與粵語貼士 <span class="chev">▾</span></summary>
+      <div class="drawer-body">
+        <div class="row"><label class="lbl">分類</label><div class="row" id="groupBy"></div></div>
+        <div class="row" id="subRow"><label class="lbl" id="subLbl">詞性</label><div class="row" id="subs"></div></div>
+        <div class="row">
+          <label class="lbl">粵語</label>
+          <button class="chip" id="fBridge" aria-pressed="false">🔗 粵音橋</button>
+          <button class="chip" id="fFF" aria-pressed="false">🎭 假朋友</button>
+          <button class="chip" id="fSlow" aria-pressed="false">🐢 慢速發音</button>
+        </div>
+        <details class="rules"><summary>粵語 → 日文音讀 規律（撳開睇）</summary>
+          <ul>
+            <li><b>m → b</b>：晩 maan → ばん、聞 man → ぶん、帽 mou → ぼう</li>
+            <li><b>ng 開頭 → g</b>：銀 ngan → ぎん、五 ng → ご、午 ng → ご</li>
+            <li><b>ng 收尾 → い／う（長音）</b>：生 saang → せい、英 jing → えい、停 ting → てい、東 dung → とう</li>
+            <li><b>入聲 k → く／き</b>：學 hok → がく、肉 juk → にく、歷 lik → れき</li>
+            <li><b>入聲 t → つ／ち</b>：月 jyut → げつ、筆 bat → ひつ、日 jat → にち</li>
+            <li><b>入聲 p → 長音</b>：十 sap → じゅう、合 hap → ごう</li>
+            <li><b>入聲字喺前面 → っ</b>：學校 がっこう、雜誌 ざっし、八千 はっせん、六百 ろっぴゃく</li>
+            <li><b>ん 後面變濁音</b>：三千 さんぜん、三百 さんびゃく</li>
+            <li>呢啲規律淨係幫到「音讀」（漢字詞）。訓讀（たべる、ともだち）、助詞、動詞變化幫唔到，要靠練。</li>
+          </ul>
+        </details>
+      </div>
     </details>
-    <div class="count" id="count"></div>
-  </div>
+    <div class="panel-foot">
+      <div class="count" id="count"></div>
+    </div>
+  </section>
 
   <main id="view"></main>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="modal" id="bk" hidden>
   <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="bkT">
-    <h2 id="bkT">💾 備份／還原進度</h2>
+    <h2 id="bkT">備份／還原進度</h2>
     <p class="sub">「已記熟」同「自己標記弱點」只係存喺呢個瀏覽器。換機、清 cache 之前，複製下面段備份碼存低；去到新機貼返落嚟就得。</p>
     <label for="bkOut">備份碼</label>
     <textarea id="bkOut" readonly rows="4"></textarea>
-    <div class="btns"><button class="btn plain" id="bkCopy">📋 複製備份碼</button></div>
+    <div class="btns"><button class="btn plain" id="bkCopy">複製備份碼</button></div>
     <label for="bkIn">還原：貼返備份碼</label>
     <textarea id="bkIn" rows="4" placeholder='{"app":"jv", …}'></textarea>
     <div class="btns"><button class="btn yes" id="bkMerge">合併還原</button><button class="btn no" id="bkReplace">取代還原</button><button class="btn plain" id="bkClose">閂</button></div>
@@ -827,6 +1360,381 @@ LESSON_ORDER.forEach(L=>{
   });
 });
 
+/* ---------- GRAMMAR DATABASE (Genki I L1-L7, 40 Patterns) ---------- */
+const GRAMMAR_DATA = [
+  /* L1 */
+  {id:1,lesson:"L1",title:"X は Y です（名詞句肯定）",formula:"〔主題 X〕は 〔名詞 Y〕です。",
+   exp:"最基本嘅名詞判斷句，意思係「X 係 Y」。助詞「は」寫做 ha 但一定要讀 wa，用嚟標示句子主題。",
+   pit:"「は」讀 wa 唔係 ha；講自己名字唔可以加「〜さん」（唔好講 わたしは ジェイソンさんです）。",
+   exs:[
+     {jp:"私[わたし]は 大学生[だいがくせい]です。",zh:"我係大學生。"},
+     {jp:"メアリーさんは アメリカ人[じん]です。",zh:"Mary 係美國人。"},
+     {jp:"専攻[せんこう]は 経済[けいざい]です。",zh:"主修係經濟。"}
+   ]},
+  {id:2,lesson:"L1",title:"疑問句（〜か）與疑問詞",formula:"〔句子〕か。／ 何[なん]・何歳[なんさい]・何年生[なんねんせい]・何時[なんじ]",
+   exp:"句尾加「か」就變成問句，唔需要改語序，日文正式寫法甚至唔使加問號。配合疑問詞可以問時間、年齡、年級。",
+   pit:"4 點係 よじ、7 點係 しちじ、9 點係 くじ；4 年級係 よねんせい（冇 ん）；問年齡用 なんさい。",
+   exs:[
+     {jp:"今[いま]、何時[なんじ]ですか。",zh:"而家幾點呀？"},
+     {jp:"たけしさんは 何年生[なんねんせい]ですか。",zh:"Takeshi 係幾年級呀？"},
+     {jp:"お名前[なまえ]は 何[なん]ですか。",zh:"請問你叫咩名？"}
+   ]},
+  {id:3,lesson:"L1",title:"Noun1 の Noun2（所屬與修飾）",formula:"〔名詞 1〕の 〔名詞 2〕",
+   exp:"「の」相當於廣東話嘅「嘅」，前面係大範圍／擁有者，後面係核心名詞。",
+   pit:"順序同廣東話一樣，但千祈唔好漏咗「の」（例如「日本大學」要講 日本の大学，唔係 日本大学）。",
+   exs:[
+     {jp:"私[わたし]の 専攻[せんこう]は 日本語[にほんご]です。",zh:"我嘅主修係日文。"},
+     {jp:"メアリーさんは アリゾナ大学[だいがく]の 学生[がくせい]です。",zh:"Mary 係亞利桑那大學嘅學生。"},
+     {jp:"日本語[にほんご]の 先生[せんせい]は 山下[やました]先生[せんせい]です。",zh:"日文老師係山下老師。"}
+   ]},
+
+  /* L2 */
+  {id:4,lesson:"L2",title:"これ・それ・あれ・どれ（指示代名詞）",formula:"これ（近我）／ それ（近你）／ あれ（遠）／ どれ（邊個）",
+   exp:"獨立當名詞用，後面唔可以直接跟名詞。分清三段距離：こ（說話人身邊）、そ（聽話人身邊）、あ（雙方都遠）。",
+   pit:"「これ」後面唔可以直接加名詞！講「呢本書」唔可以講 これ本，一定要用 この本。",
+   exs:[
+     {jp:"これは いくらですか。",zh:"呢個幾錢呀？"},
+     {jp:"それは 私[わたし]の 傘[かさ]です。",zh:"嗰把（喺你嗰邊）係我把遮。"},
+     {jp:"メアリーさんの かばんは どれですか。",zh:"Mary 個袋係邊個呀？"}
+   ]},
+  {id:5,lesson:"L2",title:"この・その・あの・どの ＋ 名詞",formula:"この／その／あの／どの ＋ 〔名詞〕",
+   exp:"指示連體詞，後面必須緊跟一個名詞，中間唔加「の」或者「は」。",
+   pit:"近期錯題位：講「呢個漢字／呢個袋」係 この漢字、このかばん，唔好寫成 これの漢字 或 これはかばん。",
+   exs:[
+     {jp:"この 時計[とけい]は 三千円[さんぜんえん]です。",zh:"呢隻錶三千日元。"},
+     {jp:"その 新聞[しんぶん]は 日本[にほん]の 新聞[しんぶん]です。",zh:"嗰份報紙係日本報紙。"},
+     {jp:"どの 辞書[じしょ]が いいですか。",zh:"邊本字典好啲呀？"}
+   ]},
+  {id:6,lesson:"L2",title:"ここ・そこ・あそこ・どこ（場所指示詞）",formula:"ここ（呢度）／ そこ（嗰度）／ あそこ（遠嗰度）／ どこ（邊度）",
+   exp:"用嚟指地方。禮貌啲講法係 こちら・そちら・あちら・どちら。",
+   pit:"問「どこですか」係問地方，千祈唔好答「はい」。",
+   exs:[
+     {jp:"トイレは どこですか。",zh:"廁所喺邊度呀？"},
+     {jp:"図書館[としょかん]は あそこです。",zh:"圖書館喺嗰邊（遠處）。"},
+     {jp:"ここは 郵便局[ゆうびんきょく]です。",zh:"呢度係郵局。"}
+   ]},
+  {id:7,lesson:"L2",title:"だれの ＋ 名詞（邊個嘅〜）",formula:"だれの 〔名詞〕ですか。",
+   exp:"問物件屬於邊個。「だれ」＝邊個，加「の」變成「邊個嘅」。",
+   pit:"如果語境已經清楚講緊咩物件，可以省略後面名詞，直接答「私のです」（係我嘅）。",
+   exs:[
+     {jp:"これは だれの 財布[さいふ]ですか。",zh:"呢個係邊個嘅銀包？"},
+     {jp:"それは たけしさんの です。",zh:"嗰個係 Takeshi 嘅。"}
+   ]},
+  {id:8,lesson:"L2",title:"Noun も（都、也）",formula:"〔名詞〕も 〜（取代 は 或 を）",
+   exp:"表示「都、也」。當兩個主語有相同屬性或動作時使用。",
+   pit:"「も」會直接取代「は」同「を」，唔可以講「はも」或者「をも」！",
+   exs:[
+     {jp:"私[わたし]は 学生[がくせい]です。スーさんも 学生[がくせい]です。",zh:"我係學生。Sue 都係學生。"},
+     {jp:"この 自転車[じてんしゃ]も 高[たか]いです。",zh:"呢架單車都好貴。"}
+   ]},
+  {id:9,lesson:"L2",title:"Noun じゃないです / じゃありません（名詞否定）",formula:"〔名詞〕じゃないです（口語禮貌）／ じゃありません（較正式）",
+   exp:"表示「唔係〜」。書面語會見到 ではありません，意思一樣。",
+   pit:"名詞否定絕對唔可以加「くない」！「唔係學生」係 学生じゃないです，唔係 学生くないです。",
+   exs:[
+     {jp:"私[わたし]は 日本人[にほんじん]じゃありません。",zh:"我唔係日本人。"},
+     {jp:"これは 私[わたし]の ペンじゃないです。",zh:"呢支唔係我支筆。"}
+   ]},
+  {id:10,lesson:"L2",title:"〜ね / 〜よ（句尾語氣助詞）",formula:"〔句子〕ね（尋求共鳴・確認）／ 〔句子〕よ（告知新資訊・提醒）",
+   exp:"「ね」似廣東話「係咪呀／喎」，期望對方認同；「よ」似「㗎喎／話你知」，講對方可能唔知嘅事。",
+   pit:"對方已經知嘅事唔好用「よ」，聽落會有啲說教味；講天氣「好熱呀」用「暑いですね」。",
+   exs:[
+     {jp:"この とんかつは おいしいですね。",zh:"呢塊吉列豬扒好好食喎（係咪呀）。"},
+     {jp:"あそこに 銀行[ぎんこう]が ありますよ。",zh:"嗰邊有間銀行㗎（話你知）。"}
+   ]},
+
+  /* L3 */
+  {id:11,lesson:"L3",title:"動詞禮貌形（ます・ません・ました・ませんでした）",formula:"現在肯定 〜ます｜現在否定 〜ません｜過去肯定 〜ました｜過去否定 〜ませんでした",
+   exp:"Ru 動詞（一段）刪 る 直接加 ます；U 動詞（五段）將尾音 u 段轉 i 段再加 ます；不規則：する→します、来る→きます。",
+   pit:"過去否定係「〜ませんでした」，唔好漏咗「でした」或者寫成 ませんした！另外 帰る・入る 雖然係 -eru/-iru 尾，但係 U 動詞（かえります・はいります）。",
+   exs:[
+     {jp:"毎日[まいにち] コーヒーを 飲[の]みます。",zh:"每日都飲咖啡。"},
+     {jp:"昨日[きのう] テレビを 見[み]ませんでした。",zh:"琴日冇睇電視。"},
+     {jp:"七時[しちじ]に 起[お]きました。",zh:"七點起身。"}
+   ]},
+  {id:12,lesson:"L3",title:"核心助詞：を・で・に・へ",formula:"〔對象〕を 動詞｜〔動作地點〕で 動詞｜〔目的地〕に／へ 行く・来る・帰る",
+   exp:"「を」標示動作直接對象；「で」標示做動作嘅地方；「に／へ」標示移動目的地（へ 讀 e）。",
+   pit:"「喺圖書館溫書」係 図書館で 勉強します（動態地點用 で），唔好用 に！但「去圖書館」先用 に／へ。",
+   exs:[
+     {jp:"カフェで 朝[あさ]ご飯[はん]を 食[た]べます。",zh:"喺 Café 食早餐。"},
+     {jp:"週末[しゅうまつ]に うちへ 帰[かえ]ります。",zh:"週末返屋企。"},
+     {jp:"音楽[おんがく]を 聞[き]きます。",zh:"聽音樂。"}
+   ]},
+  {id:13,lesson:"L3",title:"時間表現（加 に vs 唔加 に）",formula:"具體時間・星期・日期 ＋ に｜今日・明日・昨日・毎日・今・いつ（唔加 に）",
+   exp:"有明確數字或星期名嘅時間點要加「に」；相對時間詞（今日、聽日、每日、幾時）後面唔加「に」。",
+   pit:"「週末」通常加 に（週末に）；「朝・晩」一般唔加 に，但「九時に」一定要加 に。",
+   exs:[
+     {jp:"土曜日[どようび]に 映画[えいが]を 見[み]ます。",zh:"星期六睇戲。"},
+     {jp:"明日[あした] 図書館[としょかん]に 行[い]きます。",zh:"聽日去圖書館。（明日後面冇 に）"},
+     {jp:"十一時[じゅういちじ]ごろ 寝[ね]ます。",zh:"大約十一點瞓覺。"}
+   ]},
+  {id:14,lesson:"L3",title:"〜ませんか（禮貌邀請）",formula:"〔動詞ます形詞幹〕＋ ませんか。",
+   exp:"相當於廣東話「一齊〜好唔好呀？」，語氣有禮貌，留有餘地畀對方答應或婉拒。",
+   pit:"「〜ますか」係普通問句（你飲唔飲咖啡？）；「〜ませんか」先係邀請（不如一齊飲杯咖啡？）。婉拒通常講「ちょっと…」。",
+   exs:[
+     {jp:"一緒[いっしょ]に 昼[ひる]ご飯[はん]を 食[た]べませんか。",zh:"一齊食 Lunch 好唔好？"},
+     {jp:"土曜日[どようび]に テニスを しませんか。",zh:"星期六去打網球好唔好？"}
+   ]},
+  {id:15,lesson:"L3",title:"頻率副詞（よく・たいてい・ときどき・あまり・ぜんぜん）",formula:"肯定：よく（經常）＞ たいてい（通常）＞ ときどき（有時）｜否定：あまり〜ません／ぜんぜん〜ません",
+   exp:"擺喺動詞前面描述頻率，注意「あまり（唔係好）」同「ぜんぜん（完全唔）」後面必須配否定形。",
+   pit:"千祈唔可以講「あまり 見ます」或「ぜんぜん 食ます」！見到 あまり・ぜんぜん 句尾一定要係 ません／ませんでした。",
+   exs:[
+     {jp:"よく カフェで 勉強[べんきょう]します。",zh:"成日喺 Café 溫書。"},
+     {jp:"テレビは あまり 見[み]ません。",zh:"電視唔係好睇。"},
+     {jp:"お酒[さけ]は ぜんぜん 飲[の]みません。",zh:"酒完全唔飲。"}
+   ]},
+  {id:16,lesson:"L3",title:"基本語序與主題 は",formula:"〔主題〕は 〔時間〕 〔場所〕で 〔對象〕を 〔動詞〕。",
+   exp:"日文動詞永遠放最後，前面各個成分順序有彈性，最自然係「時間 → 地點 → 對象 → 動詞」。",
+   pit:"想強調或對比某個成分（例如「今日就去，聽日唔去」），可以用「は」取代「を」或者加喺「に・で」後面。",
+   exs:[
+     {jp:"私[わたし]は 毎日[まいにち] うちで 日本語[にほんご]を 勉強[べんきょう]します。",zh:"我每日喺屋企溫日文。"},
+     {jp:"コーヒーは 飲[の]みますが、お酒[さけ]は 飲[の]みません。",zh:"咖啡就飲，但酒就唔飲。"}
+   ]},
+
+  /* L4 */
+  {id:17,lesson:"L4",title:"X が あります / います（存在句）",formula:"〔場所〕に 〔嘢〕が あります（死物・植物・活動）／ 〔人・動物〕が います",
+   exp:"講某度有某樣嘢或某個人。「あります」用喺唔識自己郁嘅嘢同活動；「います」用喺人同動物。",
+   pit:"「が 三兄弟」核心規則：存在句對象用「が」，場所用「に」（唔係 で）！記法：いる 嘅 い 似「人」，識郁先用 いる。",
+   exs:[
+     {jp:"あそこに コンビニが あります。",zh:"嗰邊有間便利店。"},
+     {jp:"公園[こうえん]に 犬[いぬ]が います。",zh:"公園有隻狗。"},
+     {jp:"明日[あした] 日本語[にほんご]の クラスが あります。",zh:"聽日有日文堂。（活動用 あります）"}
+   ]},
+  {id:18,lesson:"L4",title:"描述位置（X は Y の [位置] に あります/います）",formula:"〔X〕は 〔Y〕の 〔上[うえ]・下[した]・前[まえ]・後[うし]ろ・右[みぎ]・左[ひだり]・中[なか]・外[そと]・隣[となり]・近[ちか]く・AとBの間[あいだ]〕に あります／います。",
+   exp:"用參考物 Y 嘅方位講出 X 喺邊度。注意「の」同「に」一個都唔少得。",
+   pit:"「隣（となり）」指緊貼隔離；「近く（ちかく）」指附近一帶；「間（あいだ）」前面一定要有兩個嘢「A と B の間」。",
+   exs:[
+     {jp:"銀行[ぎんこう]は 郵便局[ゆうびんきょく]の 隣[となり]に あります。",zh:"銀行喺郵局隔離。"},
+     {jp:"猫[ねこ]は 机[つくえ]の 下[した]に います。",zh:"隻貓喺書枱下面。"},
+     {jp:"カフェは 本屋[ほんや]と スーパーの 間[あいだ]に あります。",zh:"Café 喺書店同超市中間。"}
+   ]},
+  {id:19,lesson:"L4",title:"です 嘅過去形（でした / じゃありませんでした）",formula:"過去肯定：〔名詞〕でした｜過去否定：〔名詞〕じゃありませんでした／じゃなかったです",
+   exp:"講過去嘅身份、日子或狀態。同現在形 です／じゃありません 對應。",
+   pit:"「じゃありませんでした」好長容易漏字，讀順口：ja-ari-masen-deshita。",
+   exs:[
+     {jp:"昨日[きのう]は 日曜日[にちようび]でした。",zh:"琴日係星期日。"},
+     {jp:"先週[せんしゅう]の 月曜日[げつようび]は 休[やす]みじゃありませんでした。",zh:"上星期一唔係假期。"}
+   ]},
+  {id:20,lesson:"L4",title:"も 嘅過去與完全否定用法",formula:"何[なに]も 〜ません（咩都唔）｜どこにも 〜ません（邊度都唔）｜だれも 〜ません（冇人）",
+   exp:"「疑問詞 ＋ も ＋ 否定」表達完全否定。如果本來需要助詞 に（如 どこに），要變「どこにも」。",
+   pit:"「何も」同「だれも」直接取代 を／が（唔加 を／が）；但「どこにも」要保留 に！句尾一定要否定。",
+   exs:[
+     {jp:"昨日[きのう]は どこにも 行[い]きませんでした。",zh:"琴日邊度都冇去。"},
+     {jp:"今朝[けさ]、何[なに]も 食[た]べませんでした。",zh:"今朝咩都冇食。"}
+   ]},
+  {id:21,lesson:"L4",title:"時間長度（〜時間・〜ぐらい，唔加 に）",formula:"〔數字〕時間[じかん]（ぐらい）＋ 動詞（前面唔加 に）",
+   exp:"講做一件事用咗幾耐（一時間、二時間…），大約幾耐加「ぐらい」。",
+   pit:"「二時に（兩點鐘）」係時間點要加 に；「二時間（兩個鐘頭）」係時間長度，絕對唔加 に！",
+   exs:[
+     {jp:"昨日[きのう]、図書館[としょかん]で 三時間[さんじかん]ぐらい 勉強[べんきょう]しました。",zh:"琴日喺圖書館溫咗大約三個鐘書。"},
+     {jp:"バス停[てい]で 二十分[にじゅっぷん] 待[ま]ちました。",zh:"喺巴士站等咗二十分鐘。"}
+   ]},
+  {id:22,lesson:"L4",title:"たくさん / 〜と（好多 / 同某人一齊）",formula:"たくさん 〔名詞〕を 動詞 ／ 〔人〕と 動詞 ／ 一人[ひとり]で 動詞",
+   exp:"「たくさん」可以擺喺名詞前面或者動詞前面；「〜と」表示一齊做動作嘅對象。",
+   pit:"「一個人做」唔可以講 一人と，一定要用「一人で（ひとりで）」！",
+   exs:[
+     {jp:"公園[こうえん]で 写真[しゃしん]を たくさん 撮[と]りました。",zh:"喺公園影咗好多相。"},
+     {jp:"友[とも]だちと 買[か]い物[もの]を しました。",zh:"同朋友去咗買嘢。"},
+     {jp:"一人[ひとり]で レストランに 行[い]きました。",zh:"一個人去咗餐廳。"}
+   ]},
+
+  /* L5 */
+  {id:23,lesson:"L5",title:"い形容詞變化（現在・過去・肯定・否定）",formula:"〜いです｜〜くないです｜〜かったです｜〜くなかったです（特例：いい → よくない・よかった・よくなかった）",
+   exp:"い形容詞變位係刪走最後嘅「い」，再接 くない・かった・くなかった。修飾名詞時直接放前面（高い本）。",
+   pit:"「いい（好）」同「かっこいい（型）」變化時詞幹變「よ-」，所以係 よくないです・よかったです，絕對唔係 いくない！另外「暑い」天氣熱 vs「熱い」嘢熱。",
+   exs:[
+     {jp:"昨日[きのう]の テストは 難[むずか]しくなかったです。",zh:"琴日個測驗唔難。"},
+     {jp:"旅行[りょこう]は とても 楽[たの]しかったです。",zh:"旅行好好玩。"},
+     {jp:"今日[きょう]は 天気[てんき]が いいですね。昨日[きのう]も よかったです。",zh:"今日天氣好好喎。琴日都好好。"}
+   ]},
+  {id:24,lesson:"L5",title:"な形容詞變化（現在・過去・修飾名詞）",formula:"〜です｜〜じゃありません｜〜でした｜〜じゃありませんでした｜修飾名詞：〔な形〕＋ な ＋ 名詞",
+   exp:"な形容詞句尾變化同名詞完全一樣！只有擺喺名詞前面修飾時先要加「な」（静かな町、きれいな海）。",
+   pit:"兩大伏位：①「きれい（靚／乾淨）」雖然係 い 尾，但係 な形容詞（きれいじゃありません、きれいな部屋）！②「暇（ひま）」否定係 ひまじゃありません，唔係 ひまくない！",
+   exs:[
+     {jp:"先週[せんしゅう]は 暇[ひま]じゃありませんでした。",zh:"上星期唔得閒。"},
+     {jp:"沖縄[おきなわ]は きれいな 海[うみ]が あります。",zh:"沖繩有好靚嘅海。"},
+     {jp:"この 町[まち]は 静[しず]かでした。",zh:"呢個市鎮好靜。"}
+   ]},
+  {id:25,lesson:"L5",title:"好き（な）/ 嫌い（な）（鍾意／討厭）",formula:"〔人〕は 〔對象〕が 好[す]きです／嫌[きら]いです（程度：大好[だいす]き・大嫌[だいきら]い）",
+   exp:"「好き・嫌い」係 な形容詞，鍾意或討厭嘅對象前面要用助詞「が」（唔係 を）。",
+   pit:"「が 三兄弟」常錯位：我鍾意音樂係 音楽が好きです（唔係 音楽を好きです）！如果完全唔鍾意，用 あまり好きじゃありません 較自然客氣。",
+   exs:[
+     {jp:"私[わたし]は 日本[にほん]の 食べ物[たべもの]が 大好[だいす]きです。",zh:"我好鍾意日本嘢食。"},
+     {jp:"テストが 嫌[きら]いです。",zh:"我討厭測驗。"},
+     {jp:"どんな スポーツが 好[す]きですか。",zh:"你鍾意咩運動呀？"}
+   ]},
+  {id:26,lesson:"L5",title:"〜ましょう / 〜ましょうか（提議一齊做／主動幫手）",formula:"〔動詞ます形詞幹〕＋ ましょう（一齊做啦！）／ ましょうか（不如我哋〜？／我幫你〜好唔好？）",
+   exp:"「〜ましょう」語氣積極，似「一齊做啦！」；加「か」變成「〜ましょうか」，問對方意見或者主動提出幫手。",
+   pit:"一定用「ます形詞幹」加 ましょうか（食べましょうか），千祈唔好用 て形，句尾問號助詞係「か」唔係「は」。",
+   exs:[
+     {jp:"一緒[いっしょ]に 写真[しゃしん]を 撮[と]りましょう。",zh:"一齊影張相啦！"},
+     {jp:"明日[あした]、海[うみ]へ 行[い]きましょうか。",zh:"聽日不如去海灘好唔好？"}
+   ]},
+  {id:27,lesson:"L5",title:"薄平物件量詞（〜枚 まい）",formula:"一枚[いちまい]・二枚[にまい]・三枚[さんまい]・四枚[よんまい]・何枚[なんまい]",
+   exp:"用嚟數薄而平嘅嘢：紙、相片、T 恤、飛、碟。通常放喺動詞前面（唔加 の）。",
+   pit:"日文量詞最自然放喺助詞「を」後面、動詞前面：「切手を三枚買いました」（買咗三張郵票）。",
+   exs:[
+     {jp:"Tシャツを 二枚[にまい] 買[か]いました。",zh:"買咗兩件 T 恤。"},
+     {jp:"写真[しゃしん]を 何枚[なんまい] 撮[と]りましたか。",zh:"影咗幾多張相呀？"}
+   ]},
+
+  /* L6 */
+  {id:28,lesson:"L6",title:"動詞 て形變位規則（Te-form）",formula:"U動詞：うつる→って｜むぶぬ→んで｜く→いて｜ぐ→いで｜す→して｜例外 行く→行って｜Ru動詞：刪る＋て｜不規則：する→して、来る→きて",
+   exp:"Genki I 最關鍵嘅變位！學識 て形先可以接 ください、もいいですか、はいけません、ています 等一大串核心文法。",
+   pit:"兩大常錯：① む・ぶ・ぬ 變「んで」一定要有兩點濁音（遊ぶ→遊んで、休む→休んで）；②「来る（くる）」變「来て（きて）」冇細っ（きって 係切／郵票）。",
+   exs:[
+     {jp:"待[ま]つ → 待[ま]って｜遊[あそ]ぶ → 遊[あそ]んで｜書[か]く → 書[か]いて",zh:"うつる→って｜むぶぬ→んで｜く→いて"},
+     {jp:"泳[およ]ぐ → 泳[およ]いで｜話[はな]す → 話[はな]して｜行[い]く → 行[い]って",zh:"ぐ→いで｜す→して｜唯一例外 行く→行って"},
+     {jp:"食[た]べる → 食[た]べて｜する → して｜来[く]る → 来[き]て",zh:"Ru 動詞直接換 て｜不規則兩個"}
+   ]},
+  {id:29,lesson:"L6",title:"〜てください（請你〜）",formula:"〔動詞 て形〕＋ ください。",
+   exp:"有禮貌咁請求或者指示對方做某件事（同名詞嘅「〜をください」對應）。",
+   pit:"對上司或長輩如果想要更客氣，N4 會學「〜てくださいませんか」。",
+   exs:[
+     {jp:"ここ に 名前[なまえ]を 書[か]いて ください。",zh:"請喺呢度寫低你個名。"},
+     {jp:"ゆっくり 話[はな]して ください。",zh:"請講慢少少。"},
+     {jp:"窓[まど]を 開[あ]けて ください。",zh:"唔該開窗。"}
+   ]},
+  {id:30,lesson:"L6",title:"〜てもいいですか（尋求許可）",formula:"〔動詞 て形〕＋ もいいですか。",
+   exp:"問對方「可唔可以做〜呀？」。答可以：「ええ、いいですよ／どうぞ」；拒絕可以委婉講「すみません、ちょっと…」。",
+   pit:"て形後面一定要加「も」，唔可以漏成 ていいですか（口語先會省略 も）。",
+   exs:[
+     {jp:"ここで 写真[しゃしん]を 撮[と]ってもいいですか。",zh:"喺呢度影相得唔得呀？"},
+     {jp:"トイレに 行[い]ってもいいですか。",zh:"可唔可以去廁所？"},
+     {jp:"この 教科書[きょうかしょ]を 借[か]りてもいいですか。",zh:"可唔可以借呢本教科書？"}
+   ]},
+  {id:31,lesson:"L6",title:"〜てはいけません（禁止）",formula:"〔動詞 て形〕＋ はいけません。",
+   exp:"表示規則上唔准、唔可以做某件事。語氣比較強硬，通常用於告示、規矩或老師／家長講話。",
+   pit:"呢度嘅「は」係助詞，一定要讀 wa（te-wa ikemasen）！對平輩拒絕人通常唔好直接用 てはいけません，改用 ちょっと… 較有禮貌。",
+   exs:[
+     {jp:"ここで たばこを 吸[す]ってはいけません。",zh:"呢度唔准食煙。"},
+     {jp:"図書館[としょかん]で 電話[でんわ]を してはいけません。",zh:"圖書館入面唔可以講電話。"}
+   ]},
+  {id:32,lesson:"L6",title:"〜て、〜（連接兩個先後動作）",formula:"〔動作 A て形〕、〔動作 B〕。",
+   exp:"將兩個連續動作串埋一句，表示「做完 A 之後再做 B」。時態（現在／過去）由最後一個動詞決定。",
+   pit:"前面嘅 て形冇過去式！即使係琴日發生嘅事，前面照用 て形，只係最後個動詞變 ました。",
+   exs:[
+     {jp:"シャワーを 浴[あ]びて、寝[ね]ました。",zh:"沖完涼就瞓咗覺。"},
+     {jp:"本屋[ほんや]に 行[い]って、日本語[にほんご]の 辞書[じしょ]を 買[か]いました。",zh:"去咗書店，買咗本日文字典。"}
+   ]},
+  {id:33,lesson:"L6",title:"〜から（說明原因）",formula:"〔原因〕から、〔結果〕。",
+   exp:"「から」放喺原因子句嘅句尾，相當於「因為〜，所以〜」。亦可以只講原因句加 から 作簡短回答。",
+   pit:"日文「から」係跟喺原因後面（同英文 because 擺前面相反）：「明日テストがあるから、勉強します」。",
+   exs:[
+     {jp:"明日[あした] テストが ありますから、今晩[こんばん] 勉強[べんきょう]します。",zh:"因為聽日有測驗，所以今晚溫書。"},
+     {jp:"暑[あつ]いですから、エアコンを つけて ください。",zh:"因為好熱，唔該開冷氣。"}
+   ]},
+  {id:34,lesson:"L6",title:"〜ましょうか（主動提議幫手）",formula:"〔動詞ます形詞幹〕＋ ましょうか。",
+   exp:"主動提出幫對方做某件事（「我幫你〜好唔好？」）。對方接受會講「お願いします」，婉拒就講「いいえ、結構です」。",
+   pit:"近期錯題位：一定要用「ます形」變（持ちましょうか、消しましょうか），千祈唔好用 て形，句尾係「か」唔係「は」。",
+   exs:[
+     {jp:"荷物[にもつ]を 持[も]ちましょうか。",zh:"我幫你拎行李好唔好？"},
+     {jp:"電気[でんき]を 消[け]しましょうか。",zh:"不如我幫你熄燈？"},
+     {jp:"駅[えき]まで 連[つ]れて行[い]きましょうか。",zh:"我帶你去車站好唔好？"}
+   ]},
+
+  /* L7 */
+  {id:35,lesson:"L7",title:"〜ています（動作進行中）",formula:"〔動詞 て形〕＋ います。（口語縮約：〜てます）",
+   exp:"表示此刻「正在做緊」某個動作，或者一段時期內持續做緊嘅習慣／工作（例如返工、讀書）。",
+   pit:"否定係「〜ていません」，過去進行係「〜ていました」。注意「〜ている」係 Ru 動詞變化！",
+   exs:[
+     {jp:"今[いま]、カフェで 日本語[にほんご]を 勉強[べんきょう]しています。",zh:"而家喺 Café 溫緊日文。"},
+     {jp:"兄[あに]は 東京[とうきょう]の 会社[かいしゃ]で 働[はたら]いています。",zh:"我阿哥喺東京嘅公司返緊工。"},
+     {jp:"メアリーさんは 電話[でんわ]を かけています。",zh:"Mary 打緊電話。"}
+   ]},
+  {id:36,lesson:"L7",title:"〜ています（結果狀態持續・穿戴・知唔知特例）",formula:"住[す]んでいます｜結婚[けっこん]しています｜太[ふと]っています・やせています｜着[き]ています・はいています・かぶっています・かけています｜知[し]っています",
+   exp:"描述一個變化發生之後「持續緊嘅狀態」：住喺某地、已婚、身形肥瘦、著緊咩衫／戴緊眼鏡帽。",
+   pit:"🔥 第 7 課頭號陷阱：「我知」係 知っています，但「我唔知」一定要講「知りません」（絕對唔可以講 知っていません）！另外「着る（きる）」係 Ru 動詞 → 着て（唔係 着って）。",
+   exs:[
+     {jp:"兄[あに]は Tシャツを 着[き]て、めがねを かけています。",zh:"我阿哥著緊 T 恤、戴緊眼鏡。"},
+     {jp:"姉[あね]は 大阪[おおさか]に 住[す]んでいます。結婚[けっこん]しています。",zh:"我家姐住喺大阪，結咗婚。"},
+     {jp:"その 電話番号[でんわばんごう]を 知[し]っていますか。— いいえ、知[し]りません。",zh:"你知唔知嗰個電話號碼？— 唔知呀。"}
+   ]},
+  {id:37,lesson:"L7",title:"X は Y が [形容詞]（描述外貌與局部特徵）",formula:"〔人物 X〕は 〔部位／特徵 Y〕が 〔形容詞〕です。",
+   exp:"用「は」定出主角，再用「が」指出佢某個局部特徵（頭髮、身高、眼睛、頭腦）。",
+   pit:"講人身高「高／矮」唔可以淨講 高い／低い，一定要講「背が高い（せがたかい）／背が低い（せがひくい）」！",
+   exs:[
+     {jp:"メアリーさんは 髪[かみ]が 長[なが]いです。",zh:"Mary 頭髮好長。"},
+     {jp:"弟[おとうと]は 背[せ]が 高[たか]いです。",zh:"我細佬好高。"},
+     {jp:"あの 人[ひと]は 頭[あたま]が いいです。",zh:"嗰個人好聰明。"}
+   ]},
+  {id:38,lesson:"L7",title:"形容詞・名詞嘅 て形連接（〜くて / 〜で）",formula:"い形容詞：刪 い ＋ くて（特例：いい → よくて）｜な形容詞・名詞：直接 ＋ で",
+   exp:"用嚟串連兩個形容詞或名詞特徵（「又〜又〜」），唔使拆開兩句講。",
+   pit:"い形容詞變「くて」，な形容詞同名詞變「で」！「きれい」係 な形容詞，所以係「きれいで」（唔係 きれいくて）；「いい」變「よくて」。",
+   exs:[
+     {jp:"この レストランは 安[やす]くて おいしいです。",zh:"呢間餐廳又平又好食。"},
+     {jp:"山下[やました]先生[せんせい]は 親切[しんせつ]で 頭[あたま]が いいです。",zh:"山下老師又親切又聰明。"},
+     {jp:"父[ちち]は 五十歳[ごじゅっさい]で、会社員[かいしゃいん]です。",zh:"我爸爸五十歲，係公司職員。"}
+   ]},
+  {id:39,lesson:"L7",title:"〜に行く / 来る（移動嘅目的）",formula:"〔場所〕へ／に 〔動詞ます形詞幹／動作名詞〕に 行[い]く・来[く]る・帰[かえ]る",
+   exp:"講「去／嚟某度做某件事」。動詞用ます形刪走 ます 直接加「に」；する動詞（如 買い物・勉強）直接用名詞加「に」。",
+   pit:"一句入面如果已經有 目的地＋へ，目的動詞前面加 に（デパートへ 買[か]い物[もの]に 行[い]きます），用「へ…に」會更清爽唔重複。",
+   exs:[
+     {jp:"デパートへ 靴[くつ]を 買[か]いに 行[い]きました。",zh:"去咗百貨公司買鞋。"},
+     {jp:"日本[にほん]へ 日本語[にほんご]を 勉強[べんきょう]しに 来[き]ました。",zh:"嚟咗日本學日文。"},
+     {jp:"食堂[しょくどう]へ 昼[ひる]ご飯[はん]を 食[た]べに 行[い]きませんか。",zh:"不如去飯堂食 Lunch？"}
+   ]},
+  {id:40,lesson:"L7",title:"人數計數（〜人 にん）",formula:"一人[ひとり]・二人[ふたり]・三人[さんにん]・四人[よにん]・五人[ごにん]…何人[なんにん]",
+   exp:"用嚟數人頭，通常放喺動詞前面。講「屋企有幾個人」係「家族は 四人です」或「四人 います」。",
+   pit:"三大特例讀音死記：1人 ひとり、2人 ふたり、4人 よにん（冇 ん，唔係 よんにん 或 しにん）！",
+   exs:[
+     {jp:"私[わたし]の 家族[かぞく]は 四人[よにん]です。",zh:"我屋企有四個人。"},
+     {jp:"教室[きょうしつ]に 学生[がくせい]が 二人[ふたり] います。",zh:"課室入面有兩個學生。"},
+     {jp:"きょうだいは 何人[なんにん] いますか。",zh:"你有幾多個兄弟姊妹呀？"}
+   ]}
+];
+
+/* ---------- CONTEXTUAL STORIES (4 Multi-Sentence Dialogues / Short Stories) ---------- */
+const STORIES_DATA = [
+  {
+    id:"s1",lessons:"L1–L3",title:"週末[しゅうまつ]の 予定[よてい]",zhTitle:"週末計劃",
+    tags:["〜ませんか","頻率副詞","時間 に vs 無 に","動詞 ます形"],
+    lines:[
+      {sp:"たけし",jp:"メアリーさん、{{週末[しゅうまつ]|しゅうまつ・週末（時間點要加 に）}}に {{何[なに]|なに・咩}}を しますか。",zh:"Mary，週末你會做咩呀？"},
+      {sp:"メアリー",jp:"{{土曜日[どようび]|どようび・星期六}}の {{朝[あさ]|あさ・朝早}}は うちで 日本語[にほんご]を 勉強[べんきょう]します。でも、{{午後[ごご]|ごご・下晝}}は ひまです。",zh:"星期六朝早喺屋企溫日文。不過下晝得閒。"},
+      {sp:"たけし",jp:"じゃあ、いっしょに {{映画[えいが]|えいが・電影（ng→い）}}を {{見[み]ませんか|みませんか・睇好唔好（禮貌邀請）}}。",zh:"咁一齊去睇戲好唔好？"},
+      {sp:"メアリー",jp:"いいですね！たけしさんは {{よく|よく・經常}} 映画[えいが]を 見[み]ますか。",zh:"好呀！Takeshi 你成日睇戲㗎？"},
+      {sp:"たけし",jp:"ええ、{{ときどき|ときどき・有時}} 見[み]ます。でも、テレビは {{あまり|あまり・唔係好（必配否定）}} 見[み]ません。",zh:"係呀，有時會睇。不過電視就唔係好睇。"},
+      {sp:"メアリー",jp:"私[わたし]も テレビは {{ぜんぜん|ぜんぜん・完全唔（必配否定）}} 見[み]ません。じゃあ、土曜日[どようび]の 二時[にじ]ごろ 会[あ]いましょう！",zh:"我都係完全唔睇電視。咁星期六大約兩點見啦！"}
+    ]
+  },
+  {
+    id:"s2",lessons:"L4",title:"カフェでの 待[ま]ち 合[あ]わせ",zhTitle:"Café 等人與過去回憶",
+    tags:["あります vs います","位置詞","過去形 ました／ませんでした","時間長度"],
+    lines:[
+      {sp:"スー",jp:"もしもし、メアリーさん？今[いま]、{{どこに いますか|どこに いますか・喺邊度（人用 います）}}。",zh:"喂，Mary 呀？你而家喺邊度？"},
+      {sp:"メアリー",jp:"すみません！今[いま]、{{バス停[てい]|バスてい・巴士站（停 ting→てい）}}の 前[まえ]に います。カフェは どこに {{ありますか|ありますか・喺邊度（死物用 あります）}}。",zh:"唔好意思！我而家喺巴士站前面。間 Café 喺邊度呀？"},
+      {sp:"スー",jp:"カフェは {{本屋[ほんや]|ほんや・書店}}と {{郵便局[ゆうびんきょく]|ゆうびんきょく・郵局}}の {{間[あいだ]|あいだ・中間（A と B の間）}}に ありますよ。銀行[ぎんこう]の {{隣[となり]|となり・隔離}}です。",zh:"間 Café 喺書店同郵局中間呀，銀行隔離。"},
+      {sp:"メアリー",jp:"わかりました！すぐ 行[い]きます。昨日[きのう]は 何[なに]を しましたか。",zh:"明白！即刻過嚟。你琴日做咗咩呀？"},
+      {sp:"スー",jp:"昨日[きのう]は アルバイトが ありませんでしたから、公園[こうえん]で {{二時間[にじかん]ぐらい|にじかんぐらい・大約兩個鐘（唔加 に）}} 写真[しゃしん]を 撮[と]りました。",zh:"琴日唔使返兼職，所以喺公園影咗大約兩個鐘相。"},
+      {sp:"メアリー",jp:"いいなあ。私[わたし]は 昨日[きのう] テストの 勉強[べんきょう]が ありましたから、{{どこにも 行[い]きませんでした|どこにも いきませんでした・邊度都冇去}}。",zh:"好羨慕呀。我琴日要溫測驗，所以邊度都冇去。"}
+    ]
+  },
+  {
+    id:"s3",lessons:"L5",title:"沖縄[おきなわ]旅行[りょこう]の 感想[かんそう]",zhTitle:"沖繩旅行感想",
+    tags:["い形容詞過去","な形容詞否定","〜が好きです","〜枚"],
+    lines:[
+      {sp:"たけし",jp:"先週[せんしゅう]の 沖縄[おきなわ]{{旅行[りょこう]|りょこう・旅行}}は どうでしたか。",zh:"上星期去沖繩旅行點呀？"},
+      {sp:"メアリー",jp:"とても {{楽[たの]しかったです|たのしかったです・好開心好玩（い形過去）}}！{{海[うみ]|うみ・海}}が すごく {{きれいでした|きれいでした・好靚（きれい 係 な形）}}。",zh:"超級好玩！個海勁靚。"},
+      {sp:"たけし",jp:"天気[てんき]は {{よかったですか|よかったですか・好唔好（いい→よかった）}}。",zh:"天氣好唔好呀？"},
+      {sp:"メアリー",jp:"ええ、毎日[まいにち] ちょっと {{暑[あつ]かった|あつかった・熱（天氣用 暑い）}}ですが、とても よかったです。私[わたし]は {{サーフィン|サーフィン・滑浪}}が 大好[だいす]きですから、海[うみ]で たくさん 泳[およ]ぎました。",zh:"係呀，每日都有啲熱，不過天氣好好。我好鍾意滑浪，所以喺海度游咗好耐水。"},
+      {sp:"たけし",jp:"いいですね。お{{土産[みやげ]|おみやげ・手信}}を 買[か]いましたか。",zh:"正呀。有冇買手信呀？"},
+      {sp:"メアリー",jp:"はい、かわいい Tシャツを {{三枚[さんまい]|さんまい・三件（薄嘢用 枚）}} 買[か]いました。でも、宿題[しゅくだい]が ありましたから、夜[よる]は {{暇[ひま]じゃありませんでした|ひまじゃありませんでした・唔得閒（な形過去否定）}}。",zh:"有呀，買咗三件好得意嘅 T 恤。不過因為有功課，夜晚其實唔得閒。"}
+    ]
+  },
+  {
+    id:"s4",lessons:"L6–L7",title:"駅[えき]からの 道案内[みちあんない]と 家族[かぞく]の 写真[しゃしん]",zhTitle:"問路與介紹家人",
+    tags:["〜てください","〜てもいいですか","〜ています","背が高い","〜くて／〜で"],
+    lines:[
+      {sp:"メアリー",jp:"すみません、{{市民病院[しみんびょういん]|しみんびょういん・市民醫院}}へ 行[い]きたいですが、道[みち]を 教[おし]えて {{ください|ください・請你〜}}。",zh:"唔好意思，我想去市民醫院，請問點行呀？"},
+      {sp:"親切[しんせつ]な人[ひと]",jp:"ここを まっすぐ 行[い]って、{{二[ふた]つ目[め]の 角[かど]|ふたつめのかど・第二個路口}}を 右[みぎ]に 曲[ま]がって ください。病院[びょういん]は 道[みち]の 左側[ひだりがわ]に ありますよ。",zh:"呢度一直行，喺第二個路口轉右。醫院就喺馬路左邊。"},
+      {sp:"メアリー",jp:"ありがとうございます！（咖啡店入面）あ、たけしさん、その 写真[しゃしん]を 見[み]ても {{いいですか|いいですか・可唔可以〜}}。",zh:"唔該晒！（喺 Café）呀，Takeshi，我可唔可以睇吓嗰張相呀？"},
+      {sp:"たけし",jp:"{{もちろん|もちろん・當然}}、どうぞ。私[わたし]の {{家族[かぞく]|かぞく・家人}}です。家族[かぞく]は {{四人[よにん]|よにん・四個人（冇 ん）}}です。",zh:"當然得啦，請睇。呢個係我屋企人，我屋企有四個人。"},
+      {sp:"メアリー",jp:"わあ、この {{背[せ]が 高[たか]くて|せがたかくて・又高又…（い形 て形）}}、Tシャツを {{着[き]ている|きている・著緊（着る Ru動詞）}} 男[おとこ]の 人[ひと]は だれですか。",zh:"嘩，呢個又高又著緊 T 恤嘅男人係邊個呀？"},
+      {sp:"たけし",jp:"{{兄[あに]|あに・（我）阿哥}}です。{{めがねを かけています|めがねをかけています・戴緊眼鏡}}。今[いま]、東京[とうきょう]に {{住[す]んでいて|すんでいて・住緊喺…}}、会社[かいしゃ]で 働[はたら]いています。{{親切[しんせつ]で|しんせつで・又親切又…（な形 て形）}} 頭[あたま]が いいですよ。",zh:"係我阿哥呀，戴緊眼鏡。佢而家住喺東京，喺公司返工。佢又親切又聰明㗎。"}
+    ]
+  }
+];
+
 /* ---------- STATE ---------- */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const VALID=new Set(WORDS.map(w=>w.id));
@@ -835,12 +1743,63 @@ let known=new Set(migrate(store.get("jv-known",[])));
 let uweak=new Set(migrate(store.get("jv-weak",[])));
 store.set("jv-known",[...known]);
 const isWeak=w=>w.weak||uweak.has(w.id);
-const st={tab:"list",group:"lesson",lessons:new Set(LESSON_ORDER),subs:new Set(),q:"",weak:false,unknown:false,ff:false,bridge:false,slow:false};
+
+const st={
+  tab:"list",
+  group:"lesson",
+  lessons:new Set(LESSON_ORDER),
+  subs:new Set(),
+  q:"",
+  weak:false,
+  unknown:false,
+  ff:false,
+  bridge:false,
+  slow:false,
+  /* grammar tab state */
+  gsub:"patterns",
+  glesson:"ALL",
+  gq:"",
+  furi:true,
+  storyZh:true
+};
 
 const GROUPS={lesson:"按課",pos:"按詞性",theme:"按主題",gram:"按文法",te:"按て形"};
 const $=id=>document.getElementById(id);
 
-/* ---------- 發音 ---------- */
+/* ---------- THEME TOGGLE ---------- */
+function applyTheme(t){
+  const root=document.documentElement;
+  if(t==="dark"||t==="light"){ root.setAttribute("data-theme",t); store.set("jv-theme",t); }
+  else { root.removeAttribute("data-theme"); }
+  const isDark = t==="dark" || (!t && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  $("themeBtn").textContent = isDark ? "☀" : "☾";
+  $("themeBtn").title = isDark ? "切換淺色和紙主題" : "切換深色炭墨主題";
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute("content", isDark ? "#18191C" : "#F9F7F2");
+}
+applyTheme(store.get("jv-theme",null));
+$("themeBtn").onclick=()=>{
+  const cur=document.documentElement.getAttribute("data-theme");
+  const sysDark=window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const nowDark = cur ? cur==="dark" : sysDark;
+  applyTheme(nowDark ? "light" : "dark");
+};
+
+/* ---------- FURIGANA & AUDIO HELPERS ---------- */
+function renderRuby(s){
+  return s.replace(/([一-龯々ヶ]+)\[([^\]]+)\]/g,"<ruby>$1<rt>$2</rt></ruby>");
+}
+function plainJp(s){
+  return s
+    .replace(/\{\{([^|]+)\|[^}]+\}\}/g,"$1")
+    .replace(/([一-龯々ヶ]+)\[([^\]]+)\]/g,"$1");
+}
+function renderStoryJp(s){
+  return s.replace(/\{\{([^|]+)\|([^}]+)\}\}/g,(_,jp,tip)=>
+    `<span class="vhl" tabindex="0" role="button" data-tip="${tip.replace(/"/g,"&quot;")}">${renderRuby(jp)}</span>`
+  ).replace(/([一-龯々ヶ]+)\[([^\]]+)\]/g,"<ruby>$1<rt>$2</rt></ruby>");
+}
+
 let toastT=null;
 function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;},3200);}
 function sayText(kana){
@@ -856,12 +1815,12 @@ function speak(kana){
     const vs=s.getVoices();
     const v=vs.find(v=>/^ja/i.test(v.lang));
     if(v) u.voice=v; else if(vs.length) toast("部機未有日文語音：去系統設定加「日文」語音就有聲");
-    u.rate=st.slow?0.6:0.95;
+    u.rate=st.slow?0.62:0.95;
     s.speak(u);
   }catch(e){toast("發唔到聲，試吓用瀏覽器直接開呢頁");}
 }
 try{window.speechSynthesis&&window.speechSynthesis.getVoices();}catch(e){}
-const sayBtn=(kana,cls="")=>`<button class="say ${cls}" data-say="${kana}" aria-label="聽發音" title="聽發音">🔊</button>`;
+const sayBtn=(text,cls="")=>`<button class="say ${cls}" data-say="${text.replace(/"/g,"&quot;")}" aria-label="聽發音" title="聽發音">🔊</button>`;
 function bindSay(root){root.querySelectorAll("[data-say]").forEach(b=>{b.onclick=e=>{e.stopPropagation();speak(b.dataset.say);};});}
 
 function chip(label,pressed,on,cls=""){const b=document.createElement("button");b.className="chip "+cls;b.textContent=label;b.setAttribute("aria-pressed",pressed);b.onclick=on;return b;}
@@ -875,6 +1834,8 @@ function subOptions(){
 function subKey(w){return st.group==="theme"?w.theme:st.group==="gram"?w.gram:st.group==="te"?w.teg:w.pos;}
 
 function renderControls(){
+  $("vocabPanel").hidden = st.tab==="gram";
+  if(st.tab==="gram") return;
   const g=$("groupBy");g.innerHTML="";
   Object.entries(GROUPS).forEach(([k,v])=>g.append(chip(v,st.group===k,()=>{st.group=k;st.subs=new Set();resetRun();renderAll();})));
   const l=$("lessons");l.innerHTML="";
@@ -924,11 +1885,11 @@ function wordEl(w){
   d.className="w"+(isWeak(w)?" weak":"")+(known.has(w.id)?" known":"");
   const tags=[`<span class="tag l">${LESSON_LABEL[w.lesson]}</span>`,`<span class="tag">${POS[w.pos]}</span>`];
   if(w.gram) tags.push(`<span class="tag">${GRAM[w.gram].split("（")[0]}</span>`);
-  if(w.weak) tags.push(`<span class="tag w">⚠ 錯題本</span>`);
-  if(uweak.has(w.id)) tags.push(`<span class="tag w">⚠ 自己標記</span>`);
+  if(w.weak) tags.push(`<span class="tag w">錯題本</span>`);
+  if(uweak.has(w.id)) tags.push(`<span class="tag w">自標弱點</span>`);
   d.innerHTML=`<div><span class="kana">${w.kana}</span>${w.kanji?`<span class="kanji">${w.kanji}</span>`:""}${sayBtn(w.kana)}<div class="ro">${w.ro}</div></div>
-  <div class="acts"><button class="know" aria-pressed="${known.has(w.id)}" aria-label="標記已記熟">${known.has(w.id)?"✓ 記熟":"未記熟"}</button>
-  <button class="flag" aria-pressed="${uweak.has(w.id)}" aria-label="標記做弱點字" title="標記做弱點字">⚠</button></div>
+  <div class="acts"><button class="know" aria-pressed="${known.has(w.id)}" aria-label="標記已記熟">${known.has(w.id)?"✓ 記熟":"記熟"}</button>
+  <button class="flag" aria-pressed="${uweak.has(w.id)}" aria-label="標記做弱點字" title="標記做弱點字">⚠ 弱</button></div>
   <div class="mean">${w.mean}</div>
   ${hooksHtml(w)}
   <div class="tags">${tags.join("")}</div>`;
@@ -961,7 +1922,7 @@ function renderList(list){
   });
 }
 
-/* flashcards */
+/* ---------- FLASHCARDS ---------- */
 let deck=[],di=0,shown=false,dir="zh";
 function newDeck(list){deck=[...list].sort(()=>Math.random()-.5);di=0;shown=false;}
 function renderCards(list){
@@ -970,18 +1931,18 @@ function renderCards(list){
   if(!list.length){v.innerHTML=`<p class="empty">冇字可以溫。改吓上面嘅篩選。</p>`;return;}
   const box=document.createElement("div");box.className="fc";
   if(di>=deck.length){
-    box.innerHTML=`<div class="card"><div class="big">🎉</div><div>呢副字卡溫完喇！</div><div class="sub">已記熟 ${list.filter(w=>known.has(w.id)).length} / ${list.length}</div></div>`;
+    box.innerHTML=`<div class="card"><div class="big">完了</div><div>呢副字卡溫完喇！</div><div class="sub">已記熟 ${list.filter(w=>known.has(w.id)).length} / ${list.length}</div></div>`;
     const b=document.createElement("div");b.className="btns";
     const again=document.createElement("button");again.className="btn plain";again.textContent="再嚟一次";again.onclick=()=>{newDeck(list);renderAll();};
     b.append(again);box.append(b);v.append(box);return;
   }
   const w=deck[di];
-  const jpFace=`<div class="big">${w.kana} ${sayBtn(w.kana,"lg")}</div>${w.kanji?`<div class="sub" style="font-family:var(--jp)">${w.kanji}</div>`:""}`;
+  const jpFace=`<div class="big">${w.kana} ${sayBtn(w.kana,"lg")}</div>${w.kanji?`<div class="sub" style="font-family:var(--jp-serif);font-size:18px">${w.kanji}</div>`:""}`;
   const front= dir==="zh" ? `<div class="big" style="font-family:var(--body);font-size:30px">${w.mean}</div><div class="sub">${POS[w.pos]}・${LESSON_LABEL[w.lesson]}</div>` : jpFace;
   const back = dir==="zh" ? `${jpFace}<div class="sub">${w.ro}</div>`
                           : `<div style="font-size:22px;font-weight:700">${w.mean}</div><div class="sub">${w.ro}・${POS[w.pos]}</div>`;
   box.innerHTML=`<div class="prog">第 ${di+1} / ${deck.length} 張 · 方向：<button class="chip" id="dirBtn" aria-pressed="true">${dir==="zh"?"中 → 日":"日 → 中"}</button></div>
-  <div class="card" id="card" tabindex="0" role="button" aria-label="翻牌">${front}${shown?`<hr style="width:60%;border:none;border-top:1px dashed var(--line)"><div class="ans">${back}<div class="hooks">${hooksHtml(w)}</div></div>`:`<div class="hint">撳一下張卡睇答案</div>`}</div>`;
+  <div class="card" id="card" tabindex="0" role="button" aria-label="翻牌">${front}${shown?`<hr style="width:55%;border:none;border-top:1px dashed var(--line)"><div class="ans">${back}<div class="hooks">${hooksHtml(w)}</div></div>`:`<div class="hint">撳一下張卡睇答案</div>`}</div>`;
   const b=document.createElement("div");b.className="btns";
   if(shown){
     const no=document.createElement("button");no.className="btn no";no.textContent="✗ 唔記得";no.onclick=()=>{known.delete(w.id);store.set("jv-known",[...known]);deck.push(w);di++;shown=false;renderAll();};
@@ -996,59 +1957,272 @@ function renderCards(list){
   bindSay(box);
 }
 
-/* quiz */
-let qz=null,qmode="zh";
-function resetRun(){qz=null;deck=[];}
+/* ---------- UPGRADED QUIZ ---------- */
+let qz=null, qmode="zh", qscope="10", qFlaggedAll=false;
+function resetRun(){qz=null;deck=[];qFlaggedAll=false;}
+function getQuizPool(list){
+  const src = qscope==="weak" ? list.filter(isWeak) : list;
+  const shuffled = [...src].sort(()=>Math.random()-.5);
+  if(qscope==="10") return shuffled.slice(0, Math.min(10, shuffled.length));
+  return shuffled;
+}
 function newQuiz(list){
-  const pool=[...list].sort(()=>Math.random()-.5).slice(0,Math.min(10,list.length));
+  qFlaggedAll=false;
+  const pool=getQuizPool(list);
   qz={items:pool.map(w=>{
     const others=[];const seen=new Set([w.kana]);const seenM=new Set([w.mean]);
     WORDS.filter(x=>x.pos===w.pos||Math.random()<.3).sort(()=>Math.random()-.5).forEach(x=>{
       if(others.length<3&&!seen.has(x.kana)&&!seenM.has(x.mean)){others.push(x);seen.add(x.kana);seenM.add(x.mean);}
     });
     return {w,opts:[w,...others].sort(()=>Math.random()-.5)};
-  }),i:0,score:0,picked:null,wrong:[],spoken:-1};
+  }),i:0,score:0,picked:null,wrong:[]};
 }
 function renderQuiz(list){
   const v=$("view");v.innerHTML="";
-  if(list.length<4){v.innerHTML=`<p class="empty">至少要 4 個字先出到題。改吓上面嘅篩選。</p>`;return;}
-  if(!qz) newQuiz(list);
+  const weakCount=list.filter(isWeak).length;
   const box=document.createElement("div");box.className="qz";
+
+  /* Quiz Setup Bar */
+  const setup=document.createElement("div");setup.className="qsetup";
+  setup.innerHTML=`
+    <div class="row"><label class="lbl">題數</label><div class="row" id="qScopeRow"></div></div>
+    <div class="row"><label class="lbl">模式</label><div class="row" id="qModeRow"></div></div>`;
+  box.append(setup);
+
+  const sr=setup.querySelector("#qScopeRow");
+  [
+    ["10",`10 題快測`],
+    ["all",`全部 (${list.length} 題)`],
+    ["weak",`只測弱點字 (${weakCount} 題)`]
+  ].forEach(([k,lbl])=>{
+    sr.append(chip(lbl, qscope===k, ()=>{qscope=k;newQuiz(list);renderAll();}, k==="weak"?"shu":""));
+  });
+
+  const mr=setup.querySelector("#qModeRow");
+  [
+    ["zh","睇中文揀日文"],
+    ["jp","睇日文揀中文"],
+    ["listen","👂 聽聲揀意思"]
+  ].forEach(([k,lbl])=>{
+    mr.append(chip(lbl, qmode===k, ()=>{qmode=k;newQuiz(list);renderAll();}));
+  });
+
+  const targetPool = qscope==="weak" ? list.filter(isWeak) : list;
+  if(!targetPool.length){
+    const emp=document.createElement("p");emp.className="empty";
+    emp.textContent = qscope==="weak" ? "目前篩選範圍入面冇 ⚠ 弱點字。轉去「10 題快測」或「全部」，或者放寬課數篩選。" : "目前篩選冇字可以出題。改吓上面嘅篩選。";
+    box.append(emp);v.append(box);return;
+  }
+
+  if(!qz) newQuiz(list);
+
   if(qz.i>=qz.items.length){
     const n=qz.items.length;
-    box.innerHTML=`<div class="qbox"><div class="q">${qz.score} / ${n}</div><div class="fb">${qz.score>=Math.ceil(n*.8)?"過關 🎉":"再溫多次就得 💪"}</div>
-    ${qz.wrong.length?`<div><b>錯咗嘅字：</b><div class="list" style="margin-top:8px" id="wr"></div></div>`:""}
-    <div class="btns"><button class="btn plain" id="again">再嚟 10 題</button></div></div>`;
-    v.append(box);
-    if(qz.wrong.length){const wr=$("wr");qz.wrong.forEach(w=>wr.append(wordEl(w)));}
+    const pct=Math.round((qz.score/n)*100);
+    const pass=pct>=80;
+    const qbox=document.createElement("div");qbox.className="qbox";
+    qbox.innerHTML=`
+      <div class="qscore-ring">
+        <div class="qscore-big">${qz.score} / ${n}</div>
+        <div class="qscore-pct">正確率 <b>${pct}%</b> · ${pass?"過關（≥ 80%）":"未到 80%，再溫多次就掂"}</div>
+      </div>
+      <div class="btns">
+        ${qz.wrong.length?`<button class="btn no" id="flagMissed" ${qFlaggedAll?"disabled":""}>${qFlaggedAll?"✓ 已全部標記為弱點":`將錯題全部標記為 ⚠ 弱點（${qz.wrong.length} 個）`}</button>`:""}
+        <button class="btn plain" id="again">再測一次</button>
+      </div>
+      ${qz.wrong.length?`<div style="margin-top:6px"><b style="font-size:14px">錯咗嘅字（${qz.wrong.length} 個）：</b><div class="list" style="margin-top:8px" id="wr"></div></div>`:""}`;
+    box.append(qbox);v.append(box);
+    if(qz.wrong.length){
+      const wr=$("wr");qz.wrong.forEach(w=>wr.append(wordEl(w)));
+      const fm=$("flagMissed");
+      if(fm) fm.onclick=()=>{
+        qz.wrong.forEach(w=>uweak.add(w.id));
+        store.set("jv-weak",[...uweak]);
+        qFlaggedAll=true;
+        toast(`已將 ${qz.wrong.length} 個錯題標記為 ⚠ 弱點`);
+        renderAll();
+      };
+    }
     $("again").onclick=()=>{newQuiz(list);renderAll();};
     return;
   }
+
   const it=qz.items[qz.i];
-  const qHtml = qmode==="zh"
-    ? `「${it.w.mean}」<div class="sub" style="font-size:13px;font-weight:400;color:var(--muted)">${POS[it.w.pos]}・${LESSON_LABEL[it.w.lesson]}</div>`
-    : `${sayBtn(it.w.kana,"xl")}<div class="sub" style="font-size:13px;font-weight:400;color:var(--muted)">撳喇叭聽，再揀意思</div>`;
-  box.innerHTML=`<div class="prog">第 ${qz.i+1} / ${qz.items.length} 題 · 得分 ${qz.score} · <button class="chip" id="qmBtn" aria-pressed="true">${qmode==="zh"?"睇中文揀日文":"👂 聽聲揀意思"}</button></div>
-  <div class="qbox"><div class="q">${qHtml}</div>
-  <div class="opts" id="opts"></div><div class="fb" id="fb"></div></div>`;
-  v.append(box);
-  $("qmBtn").onclick=()=>{qmode=qmode==="zh"?"listen":"zh";newQuiz(list);renderAll();};
+  let qHtml="";
+  if(qmode==="zh"){
+    qHtml=`「${it.w.mean}」<div class="sub" style="font-family:var(--body);font-size:13px;font-weight:400;color:var(--muted)">${POS[it.w.pos]}・${LESSON_LABEL[it.w.lesson]}</div>`;
+  } else if(qmode==="jp"){
+    qHtml=`<div>${it.w.kanji?`${it.w.kanji} <span style="font-size:16px;color:var(--muted);font-family:var(--jp)">（${it.w.kana}）</span>`:it.w.kana} ${sayBtn(it.w.kana,"lg")}</div><div class="sub" style="font-family:var(--body);font-size:13px;font-weight:400;color:var(--muted)">${POS[it.w.pos]}・${LESSON_LABEL[it.w.lesson]}</div>`;
+  } else {
+    qHtml=`${sayBtn(it.w.kana,"xl")}<div class="sub" style="font-family:var(--body);font-size:13px;font-weight:400;color:var(--muted);margin-top:6px">撳喇叭聽，再揀廣東話意思</div>`;
+  }
+
+  const prog=document.createElement("div");prog.className="prog";
+  prog.textContent=`第 ${qz.i+1} / ${qz.items.length} 題 · 得分 ${qz.score}`;
+  box.append(prog);
+
+  const qbox=document.createElement("div");qbox.className="qbox";
+  qbox.innerHTML=`<div class="q">${qHtml}</div><div class="opts" id="opts"></div><div class="fb" id="fb"></div>`;
+  box.append(qbox);v.append(box);
+
   const o=$("opts");
+  const isZhOpts = qmode!=="zh";
   it.opts.forEach(w=>{
-    const b=document.createElement("button");b.className="opt"+(qmode==="listen"?" zh":"");b.textContent=qmode==="zh"?w.kana:w.mean;
+    const b=document.createElement("button");
+    b.className="opt"+(isZhOpts?" zh":"");
+    b.textContent = qmode==="zh" ? w.kana : w.mean;
     if(qz.picked){ if(w===it.w) b.classList.add("right"); else if(w===qz.picked) b.classList.add("wrong"); }
-    b.onclick=()=>{ if(qz.picked) return; qz.picked=w; if(w===it.w){qz.score++;} else {qz.wrong.push(it.w);} speak(it.w.kana); renderAll(); };
+    b.onclick=()=>{
+      if(qz.picked) return;
+      qz.picked=w;
+      if(w===it.w){qz.score++;} else {qz.wrong.push(it.w);}
+      speak(it.w.kana);
+      renderAll();
+    };
     o.append(b);
   });
   if(qz.picked){
-    $("fb").innerHTML=`${qz.picked===it.w?"✓ 啱！":"✗ 答案係"} <b style="font-family:var(--jp)">${it.w.kana}</b>＝${it.w.mean} ${sayBtn(it.w.kana)}${it.w.hook?"<br>💡 "+it.w.hook:""}${it.w.ff?"<br>🎭 "+it.w.ff:""}`;
+    $("fb").innerHTML=`${qz.picked===it.w?"✓ 啱！":"✗ 答案係"} <b style="font-family:var(--jp)">${it.w.kana}${it.w.kanji?`（${it.w.kanji}）`:""}</b>＝${it.w.mean} ${sayBtn(it.w.kana)}${it.w.hook?"<br>💡 "+it.w.hook:""}${it.w.ff?"<br>🎭 "+it.w.ff:""}`;
     const nx=document.createElement("div");nx.className="btns";
-    const b=document.createElement("button");b.className="btn plain";b.textContent="下一題";b.onclick=()=>{qz.i++;qz.picked=null;renderAll();};
-    nx.append(b);box.querySelector(".qbox").append(nx);
+    const b=document.createElement("button");b.className="btn plain";b.textContent=qz.i+1>=qz.items.length?"睇成績":"下一題";b.onclick=()=>{qz.i++;qz.picked=null;renderAll();};
+    nx.append(b);qbox.append(nx);
   }
   bindSay(box);
 }
 
+/* ---------- GRAMMAR & READING HUB ---------- */
+function renderGrammarHub(){
+  const v=$("view");v.innerHTML="";
+  const wrap=document.createElement("div");
+  if(!st.furi) wrap.classList.add("hide-furi");
+
+  /* Top Control Bar */
+  const bar=document.createElement("div");bar.className="g-bar";
+  bar.innerHTML=`
+    <div class="subtabs">
+      <div class="seg" role="group" aria-label="文法或閱讀">
+        <button id="gSubPat" aria-pressed="${st.gsub==="patterns"}">文法句型（${GRAMMAR_DATA.length}）</button>
+        <button id="gSubSto" aria-pressed="${st.gsub==="stories"}">情境短文（${STORIES_DATA.length}）</button>
+      </div>
+      <div class="row">
+        <button class="chip" id="gFuri" aria-pressed="${st.furi}">振假名：${st.furi?"顯示":"隱藏"}</button>
+        ${st.gsub==="stories"?`<button class="chip" id="gStoZh" aria-pressed="${st.storyZh}">翻譯：${st.storyZh?"顯示":"隱藏"}</button>`:""}
+        <button class="chip" id="gSlow" aria-pressed="${st.slow}">🐢 慢速</button>
+      </div>
+    </div>`;
+
+  if(st.gsub==="patterns"){
+    const filterRow=document.createElement("div");filterRow.className="row";
+    filterRow.innerHTML=`<label class="lbl">課數</label><div class="row" id="gLessons"></div>`;
+    const searchRow=document.createElement("div");searchRow.className="row";
+    searchRow.innerHTML=`<input type="search" id="gSearch" value="${st.gq.replace(/"/g,"&quot;")}" placeholder="搜尋文法句型、中文意思或日文關鍵字…（例：ています、邀請、形容詞）">`;
+    bar.append(filterRow,searchRow);
+  }
+
+  wrap.append(bar);
+  v.append(wrap);
+
+  $("gSubPat").onclick=()=>{st.gsub="patterns";renderGrammarHub();};
+  $("gSubSto").onclick=()=>{st.gsub="stories";renderGrammarHub();};
+  $("gFuri").onclick=()=>{st.furi=!st.furi;renderGrammarHub();};
+  if($("gStoZh")) $("gStoZh").onclick=()=>{st.storyZh=!st.storyZh;renderGrammarHub();};
+  $("gSlow").onclick=()=>{st.slow=!st.slow;renderGrammarHub();};
+
+  if(st.gsub==="patterns"){
+    const gl=$("gLessons");
+    ["ALL","L1","L2","L3","L4","L5","L6","L7"].forEach(L=>{
+      gl.append(chip(L==="ALL"?"全部 (L1–L7)":L, st.glesson===L, ()=>{st.glesson=L;renderGrammarHub();}));
+    });
+    const gs=$("gSearch");
+    gs.oninput=e=>{st.gq=e.target.value;renderGrammarList(listEl);};
+    const listEl=document.createElement("div");listEl.className="g-list";
+    wrap.append(listEl);
+    renderGrammarList(listEl);
+  } else {
+    const slist=document.createElement("div");slist.className="g-list";
+    if(!st.storyZh) slist.classList.add("hide-zh");
+    STORIES_DATA.forEach(s=>{
+      const card=document.createElement("article");card.className="scard";
+      const fullSpeech=s.lines.map(l=>plainJp(l.jp)).join("。");
+      card.innerHTML=`
+        <div class="shead">
+          <div>
+            <span class="gbadge">${s.lessons}</span>
+            <h2 class="stitle" style="margin-top:6px">${renderRuby(s.title)}</h2>
+            <div class="ssub">${s.zhTitle}（撳虛線底線字詞睇讀音同解釋）</div>
+            <div class="stags">${s.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
+          </div>
+          <button class="btn plain" data-say="${fullSpeech.replace(/"/g,"&quot;")}">🔊 朗讀全文</button>
+        </div>
+        <div class="slines">
+          ${s.lines.map((l,idx)=>`
+            <div class="sline" data-line="${idx}">
+              <div class="sline-body">
+                ${l.sp?`<span class="spkr">${renderRuby(l.sp)}</span>`:""}
+                <div class="sjp">${renderStoryJp(l.jp)}</div>
+                <div class="szh">${l.zh}</div>
+              </div>
+              ${sayBtn(plainJp(l.jp))}
+            </div>`).join("")}
+        </div>`;
+      card.querySelectorAll(".vhl").forEach(el=>{
+        const showTip=()=>{
+          const lineEl=el.closest(".sline-body");
+          const existing=lineEl.querySelector(".vpop");
+          if(existing && existing.dataset.for===el.dataset.tip){existing.remove();return;}
+          if(existing) existing.remove();
+          const pop=document.createElement("div");pop.className="vpop";pop.dataset.for=el.dataset.tip;
+          pop.textContent="詞彙筆記："+el.dataset.tip;
+          lineEl.append(pop);
+        };
+        el.onclick=showTip;
+        el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showTip();}};
+      });
+      bindSay(card);
+      slist.append(card);
+    });
+    wrap.append(slist);
+  }
+}
+
+function renderGrammarList(container){
+  container.innerHTML="";
+  const q=st.gq.trim().toLowerCase();
+  const items=GRAMMAR_DATA.filter(g=>{
+    if(st.glesson!=="ALL" && g.lesson!==st.glesson) return false;
+    if(q){
+      const hay=(g.lesson+" "+g.title+" "+g.formula+" "+g.exp+" "+g.pit+" "+g.exs.map(e=>e.jp+" "+plainJp(e.jp)+" "+e.zh).join(" ")).toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  if(!items.length){container.innerHTML=`<p class="empty">搵唔到符合嘅文法句型。試吓清空搜尋或者揀「全部 (L1–L7)」。</p>`;return;}
+  items.forEach(g=>{
+    const card=document.createElement("article");card.className="gcard";
+    card.innerHTML=`
+      <div class="ghead">
+        <h3 class="gtitle">${g.id}. ${g.title}</h3>
+        <span class="gbadge">${LESSON_LABEL[g.lesson]}</span>
+      </div>
+      <div class="gformula">${g.formula}</div>
+      <p class="gexp">${g.exp}</p>
+      <div class="gpit"><b>⚠ 易錯位：</b>${g.pit}</div>
+      <div class="gexs">
+        ${g.exs.map(ex=>`
+          <div class="gex">
+            <div style="flex:1;min-width:0">
+              <div class="gex-jp">${renderRuby(ex.jp)}</div>
+              <div class="gex-zh">${ex.zh}</div>
+            </div>
+            ${sayBtn(plainJp(ex.jp))}
+          </div>`).join("")}
+      </div>`;
+    bindSay(card);
+    container.append(card);
+  });
+}
+
+/* ---------- MAIN RENDER ---------- */
 function renderAll(){
   renderControls();
   const list=filtered();
@@ -1056,7 +2230,10 @@ function renderAll(){
   $("sTotal").textContent=WORDS.length;
   $("sKnown").textContent=WORDS.filter(w=>known.has(w.id)).length;
   $("sWeak").textContent=WORDS.filter(isWeak).length;
-  if(st.tab==="list") renderList(list); else if(st.tab==="card") renderCards(list); else renderQuiz(list);
+  if(st.tab==="list") renderList(list);
+  else if(st.tab==="card") renderCards(list);
+  else if(st.tab==="quiz") renderQuiz(list);
+  else renderGrammarHub();
 }
 
 /* ---------- 備份／還原 ---------- */
@@ -1097,7 +2274,7 @@ $("bkReplace").onclick=()=>{
   const d=parseBackup();if(d) applyBackup(d,true);b.dataset.arm="";b.textContent="取代還原";
 };
 
-[["t-list","list"],["t-card","card"],["t-quiz","quiz"]].forEach(([id,t])=>$(id).onclick=()=>{
+[["t-list","list"],["t-card","card"],["t-quiz","quiz"],["t-gram","gram"]].forEach(([id,t])=>$(id).onclick=()=>{
   st.tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.id===id));
   resetRun();
   renderAll();
