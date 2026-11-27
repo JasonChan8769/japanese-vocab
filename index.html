@@ -11,7 +11,7 @@
 <title>康嘅日文學習簿</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700&family=Noto+Sans+HK:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Noto+Serif+TC:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700&family=Noto+Sans+HK:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --paper:#F9F7F2;
@@ -31,7 +31,7 @@
   --amber:#9A6B2F;
   --amber-soft:#F7F0E2;
   --shadow:0 2px 10px rgba(31,36,33,.04);
-  --jp-serif:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --jp-serif:"Shippori Mincho","Noto Serif TC","Hiragino Mincho ProN","Yu Mincho",serif;
   --jp:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;
   --body:"Noto Sans HK","PingFang HK","Microsoft JhengHei",sans-serif;
   color-scheme:light;
@@ -1938,9 +1938,9 @@ function renderCards(list){
   }
   const w=deck[di];
   const jpFace=`<div class="big">${w.kana} ${sayBtn(w.kana,"lg")}</div>${w.kanji?`<div class="sub" style="font-family:var(--jp-serif);font-size:18px">${w.kanji}</div>`:""}`;
-  const front= dir==="zh" ? `<div class="big" style="font-family:var(--body);font-size:30px">${w.mean}</div><div class="sub">${POS[w.pos]}・${LESSON_LABEL[w.lesson]}</div>` : jpFace;
+  const front= dir==="zh" ? `<div class="big" style="font-size:32px">${w.mean}</div><div class="sub">${POS[w.pos]}・${LESSON_LABEL[w.lesson]}</div>` : jpFace;
   const back = dir==="zh" ? `${jpFace}<div class="sub">${w.ro}</div>`
-                          : `<div style="font-size:22px;font-weight:700">${w.mean}</div><div class="sub">${w.ro}・${POS[w.pos]}</div>`;
+                          : `<div style="font-family:var(--jp-serif);font-size:24px;font-weight:700">${w.mean}</div><div class="sub">${w.ro}・${POS[w.pos]}</div>`;
   box.innerHTML=`<div class="prog">第 ${di+1} / ${deck.length} 張 · 方向：<button class="chip" id="dirBtn" aria-pressed="true">${dir==="zh"?"中 → 日":"日 → 中"}</button></div>
   <div class="card" id="card" tabindex="0" role="button" aria-label="翻牌">${front}${shown?`<hr style="width:55%;border:none;border-top:1px dashed var(--line)"><div class="ans">${back}<div class="hooks">${hooksHtml(w)}</div></div>`:`<div class="hint">撳一下張卡睇答案</div>`}</div>`;
   const b=document.createElement("div");b.className="btns";
