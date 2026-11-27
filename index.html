@@ -611,7 +611,7 @@ ruby rt{font-family:var(--jp);font-size:10.5px;color:var(--muted);font-weight:40
 .toast{
   position:fixed;
   left:50%;
-  bottom:24px;
+  bottom:calc(24px + env(safe-area-inset-bottom));
   transform:translateX(-50%);
   background:var(--ink);
   color:var(--paper);
@@ -621,6 +621,23 @@ ruby rt{font-family:var(--jp);font-size:10.5px;color:var(--muted);font-weight:40
   max-width:90vw;
   z-index:30;
   box-shadow:0 6px 24px rgba(0,0,0,.22);
+}
+.xp-pop{
+  position:fixed;
+  left:50%;
+  top:76px;
+  transform:translateX(-50%);
+  background:var(--ok);
+  color:#FFFDF9;
+  font-family:var(--jp);
+  font-weight:700;
+  font-size:14px;
+  padding:6px 14px;
+  border-radius:999px;
+  z-index:35;
+  pointer-events:none;
+  box-shadow:0 4px 16px rgba(45,106,79,.28);
+  animation:xpFloat .95s ease-out forwards;
 }
 .modal{position:fixed;inset:0;background:rgba(15,17,20,.52);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
 .modal[hidden],.toast[hidden]{display:none}
@@ -651,17 +668,393 @@ ruby rt{font-family:var(--jp);font-size:10.5px;color:var(--muted);font-weight:40
   resize:vertical;
 }
 
-@media (max-width:520px){
-  .wrap{padding:16px 13px 64px}
-  h1{font-size:22px}
-  .opts{grid-template-columns:1fr}
-  .card .big{font-size:32px}
-  .tab{padding:11px 12px 10px;font-size:14px}
-  .stats{gap:10px;padding:4px 10px}
-  .scard{padding:15px 14px}
+/* Reading Assistance: Hide Romaji */
+.hide-ro .ro{display:none!important}
+
+/* Tab Due Badge */
+.tab .tbadge{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-size:10.5px;
+  font-weight:700;
+  background:var(--shu-soft);
+  color:var(--shu);
+  border:1px solid var(--shu);
+  border-radius:999px;
+  padding:0 6px;
+  min-width:18px;
+  height:18px;
+  margin-left:5px;
+  vertical-align:middle;
 }
-@media (prefers-reduced-motion:no-preference){
-  .card,.opt,.chip,.tab,.btn{transition:background .15s,border-color .15s,color .15s}
+.tab .tbadge[hidden]{display:none}
+
+/* Tactile Press & Micro-Animations */
+.opt,.btn,.tile,.mp-item{
+  box-shadow:0 2px 0 var(--line);
+  transition:transform .1s ease, box-shadow .1s ease, background .15s, border-color .15s, opacity .25s;
+}
+.opt:active:not(:disabled),.btn:active:not(:disabled),.tile:active:not(:disabled),.mp-item:active:not(:disabled){
+  transform:translateY(2px);
+  box-shadow:0 0 0 var(--line);
+}
+@keyframes shakeX{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-6px)}
+  40%{transform:translateX(6px)}
+  60%{transform:translateX(-4px)}
+  80%{transform:translateX(4px)}
+}
+@keyframes okPulse{
+  0%{box-shadow:0 0 0 0 rgba(45,106,79,.32)}
+  70%{box-shadow:0 0 0 10px rgba(45,106,79,0)}
+  100%{box-shadow:0 0 0 0 rgba(45,106,79,0)}
+}
+@keyframes xpFloat{
+  0%{opacity:0;transform:translate(-50%,10px) scale(.92)}
+  20%{opacity:1;transform:translate(-50%,0) scale(1)}
+  80%{opacity:1;transform:translate(-50%,-14px)}
+  100%{opacity:0;transform:translate(-50%,-24px)}
+}
+@keyframes hankoStamp{
+  0%{opacity:0;transform:scale(2.1) rotate(-18deg)}
+  65%{opacity:1;transform:scale(.94) rotate(-6deg)}
+  100%{opacity:1;transform:scale(1) rotate(-8deg)}
+}
+.shake{animation:shakeX .38s ease}
+.pulse-ok{animation:okPulse .5s ease}
+
+/* 3D Flashcard Flip */
+.fc-stage{width:100%;max-width:540px;perspective:1100px}
+.fc-inner{
+  position:relative;
+  width:100%;
+  min-height:260px;
+  transform-style:preserve-3d;
+  transition:transform .48s cubic-bezier(.22,.68,.36,1);
+  cursor:pointer;
+}
+.fc-inner.flipped{transform:rotateY(180deg)}
+.fc-face{
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  width:100%;
+  min-height:260px;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:28px 22px;
+  text-align:center;
+  box-shadow:0 6px 24px rgba(31,36,33,.06);
+}
+.fc-back{
+  position:absolute;
+  inset:0;
+  transform:rotateY(180deg);
+  overflow-y:auto;
+  justify-content:flex-start;
+  padding:22px 20px;
+}
+.fc-inner.flipped .fc-front{pointer-events:none}
+.fc-inner:not(.flipped) .fc-back{pointer-events:none}
+.fc-face .big{font-family:var(--jp-serif);font-size:36px;font-weight:700;line-height:1.25}
+.fc-face .sub{color:var(--muted)}
+.fc-face .hint{font-size:12px;color:var(--muted);margin-top:8px}
+
+/* Daily Sprint Hub */
+.daily-wrap{display:flex;flex-direction:column;gap:14px}
+.d-card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:18px 18px;
+  box-shadow:var(--shadow);
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.d-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.streak-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-family:var(--jp-serif);
+  font-size:18px;
+  font-weight:700;
+  color:var(--shu);
+  background:var(--shu-soft);
+  border:1.5px solid var(--shu);
+  border-radius:10px;
+  padding:5px 12px;
+}
+.xp-block{flex:1;min-width:190px;display:flex;flex-direction:column;gap:5px}
+.xp-row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.xp-row b{color:var(--ink)}
+.bar-track{
+  width:100%;
+  height:10px;
+  background:var(--paper-alt);
+  border:1px solid var(--line);
+  border-radius:999px;
+  overflow:hidden;
+}
+.bar-fill{
+  height:100%;
+  background:var(--indigo);
+  border-radius:999px;
+  transition:width .4s cubic-bezier(.22,.68,.36,1);
+}
+.bar-fill.ok{background:var(--ok)}
+
+/* 7-Day Hanko Calendar Strip */
+.week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wday{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:7px 4px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:5px;
+  font-size:11.5px;
+  color:var(--muted);
+}
+.wday.today{border-color:var(--indigo);color:var(--indigo-deep);font-weight:700}
+.wday-seal{
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  border:1.5px dashed var(--line-strong);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:var(--jp-serif);
+  font-size:13px;
+  color:transparent;
+}
+.wday.done .wday-seal{
+  border-style:solid;
+  border-color:var(--shu);
+  background:var(--shu-soft);
+  color:var(--shu);
+  font-weight:700;
+  transform:rotate(-8deg);
+}
+
+/* Sprint Hero & Quests */
+.hero-sprint{
+  background:linear-gradient(135deg,var(--card) 0%,var(--indigo-soft) 100%);
+  border:1px solid var(--line-strong);
+  border-radius:14px;
+  padding:20px 18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:14px;
+}
+.hero-sprint h2{font-family:var(--jp-serif);font-size:21px;margin:0 0 4px;color:var(--ink)}
+.hero-sprint p{margin:0;font-size:13.5px;color:var(--muted)}
+.btn.start-btn{
+  background:var(--indigo);
+  color:#FFFDF9;
+  border-color:var(--indigo-deep);
+  padding:12px 22px;
+  font-size:15px;
+  min-height:46px;
+}
+:root[data-theme="dark"] .btn.start-btn{color:#18191C}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.start-btn{color:#18191C}}
+.quests{display:flex;flex-direction:column;gap:8px}
+.qitem{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:10px 12px;
+  font-size:14px;
+}
+.qitem.done{border-color:var(--ok);background:var(--ok-soft)}
+.qitem-l{display:flex;align-items:center;gap:9px;min-width:0}
+.qcheck{
+  width:22px;
+  height:22px;
+  border-radius:50%;
+  border:1.5px solid var(--line-strong);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-size:12px;
+  flex-shrink:0;
+}
+.qitem.done .qcheck{background:var(--ok);border-color:var(--ok);color:#FFFDF9}
+.qitem-r{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.quick-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quick-card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:14px;
+  text-align:left;
+  cursor:pointer;
+  font:inherit;
+  color:var(--ink);
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  min-height:44px;
+}
+.quick-card:hover{border-color:var(--indigo)}
+.quick-card b{font-family:var(--jp-serif);font-size:16px}
+.quick-card span{font-size:12.5px;color:var(--muted)}
+
+/* Active Daily Workout */
+.sp-wrap{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.sp-hdr{display:flex;align-items:center;gap:10px}
+.sp-hdr .bar-track{flex:1;height:11px}
+.combo-badge{
+  font-family:var(--jp);
+  font-size:12.5px;
+  font-weight:700;
+  color:var(--shu);
+  background:var(--shu-soft);
+  border:1px solid var(--shu);
+  border-radius:999px;
+  padding:3px 10px;
+  white-space:nowrap;
+}
+.requeue-pill{
+  display:inline-block;
+  align-self:center;
+  font-size:12px;
+  font-weight:700;
+  color:var(--amber);
+  background:var(--amber-soft);
+  border:1px solid var(--amber);
+  border-radius:999px;
+  padding:2px 10px;
+}
+.sp-type{
+  font-size:11.5px;
+  letter-spacing:.08em;
+  color:var(--indigo);
+  font-weight:700;
+  text-align:center;
+}
+/* Match Pairs */
+.mp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mp-col{display:flex;flex-direction:column;gap:8px}
+.mp-item{
+  border:1.5px solid var(--line);
+  background:var(--paper);
+  color:var(--ink);
+  border-radius:10px;
+  padding:11px 10px;
+  font-family:var(--jp);
+  font-size:16px;
+  cursor:pointer;
+  min-height:48px;
+  text-align:center;
+  word-break:break-word;
+}
+.mp-item.zh{font-family:var(--body);font-size:14.5px}
+.mp-item.sel{border-color:var(--indigo);background:var(--indigo-soft);color:var(--indigo-deep);font-weight:700}
+.mp-item.matched{opacity:.22;pointer-events:none;border-color:var(--ok);background:var(--ok-soft)}
+.mp-item.err{border-color:var(--shu);background:var(--shu-soft);color:var(--shu)}
+
+/* Sentence Builder */
+.tray{
+  min-height:60px;
+  background:var(--paper);
+  border:1.5px dashed var(--line-strong);
+  border-radius:10px;
+  padding:10px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  align-items:center;
+  justify-content:center;
+}
+.tray.has-items{border-style:solid;border-color:var(--indigo)}
+.tray-ph{font-size:13px;color:var(--muted)}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tile{
+  border:1px solid var(--line-strong);
+  background:var(--card);
+  color:var(--ink);
+  border-radius:9px;
+  padding:9px 14px;
+  font-family:var(--jp);
+  font-size:16px;
+  cursor:pointer;
+  min-height:42px;
+}
+.tile.in-tray{background:var(--indigo-soft);border-color:var(--indigo);color:var(--indigo-deep);font-weight:700}
+.tile.used{opacity:.28;pointer-events:none}
+
+/* Completion Hanko Stamp */
+.done-box{align-items:center;text-align:center;padding:28px 20px}
+.hanko-big{
+  width:104px;
+  height:104px;
+  border-radius:50%;
+  border:3.5px solid var(--shu);
+  background:var(--shu-soft);
+  color:var(--shu);
+  font-family:var(--jp-serif);
+  font-size:24px;
+  font-weight:700;
+  line-height:1.15;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  letter-spacing:.12em;
+  margin:4px auto 6px;
+  animation:hankoStamp .55s cubic-bezier(.22,.9,.34,1) forwards;
+}
+.done-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:400px}
+.dstat{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 6px}
+.dstat b{display:block;font-family:var(--jp-serif);font-size:20px;color:var(--indigo-deep)}
+.dstat span{font-size:11.5px;color:var(--muted)}
+
+/* Conjugation Drill */
+.conj-box{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.conj-rule{font-size:12.5px;color:var(--indigo-deep);background:var(--indigo-soft);padding:6px 10px;border-radius:7px;text-align:center}
+
+/* Touch Target & Mobile Polish (375px zero-overflow) */
+.chip,.icon-btn{min-height:40px}
+.know,.flag{min-height:34px;padding:4px 9px}
+.say{min-width:34px;min-height:34px}
+@media (max-width:520px){
+  .wrap{padding:14px 12px calc(68px + env(safe-area-inset-bottom))}
+  h1{font-size:21px}
+  .opts{grid-template-columns:1fr}
+  .fc-face .big{font-size:30px}
+  .tab{padding:11px 10px 10px;font-size:13.5px;min-height:44px}
+  .stats{gap:8px;padding:4px 9px}
+  .scard{padding:15px 13px}
+  .quick-row{grid-template-columns:1fr}
+  .mp-item{font-size:14.5px;padding:10px 7px}
+  .week-strip{gap:4px}
+  .wday{padding:6px 2px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.001ms!important;
+  }
 }
 </style>
 </head>
@@ -670,7 +1063,7 @@ ruby rt{font-family:var(--jp);font-size:10.5px;color:var(--muted);font-weight:40
   <header>
     <div class="brand">
       <span class="kicker">GENKI I · NOTEBOOK</span>
-      <h1>日文單字庫<small>Genki I 第 1–7 課＋附錄（單字・文法・閱讀）</small></h1>
+      <h1>日文單字庫<small>Genki I 第 1–7 課＋附錄（每日任務・單字・文法・閱讀）</small></h1>
     </div>
     <div class="hdr-right">
       <div class="stats" aria-label="學習進度">
@@ -678,23 +1071,26 @@ ruby rt{font-family:var(--jp);font-size:10.5px;color:var(--muted);font-weight:40
         <div class="stat ok"><b id="sKnown">0</b><span>記熟</span></div>
         <div class="stat weak"><b id="sWeak">0</b><span>弱點</span></div>
       </div>
+      <button class="icon-btn" id="sfxBtn" aria-label="切換音效" title="切換音效">🔊</button>
       <button class="icon-btn" id="themeBtn" aria-label="切換深淺色主題" title="切換深淺色主題">☾</button>
       <button class="icon-btn" id="bkOpen" aria-haspopup="dialog" title="備份或還原進度">備份</button>
     </div>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="學習模式">
-    <button class="tab" role="tab" id="t-list" aria-selected="true">字庫</button>
-    <button class="tab" role="tab" id="t-card" aria-selected="false">字卡</button>
+    <button class="tab" role="tab" id="t-daily" aria-selected="true">每日任務<span class="tbadge" id="bDailyDue" hidden>0</span></button>
+    <button class="tab" role="tab" id="t-list" aria-selected="false">字庫</button>
+    <button class="tab" role="tab" id="t-card" aria-selected="false">字卡<span class="tbadge" id="bCardDue" hidden>0</span></button>
     <button class="tab" role="tab" id="t-quiz" aria-selected="false">小測</button>
     <button class="tab" role="tab" id="t-gram" aria-selected="false">文法・閱讀</button>
   </nav>
 
-  <section class="panel" id="vocabPanel" aria-label="單字篩選">
+  <section class="panel" id="vocabPanel" aria-label="單字篩選" hidden>
     <div class="row">
       <input type="search" id="q" placeholder="搜尋：日文、羅馬字或中文…（例：たべ、eat、食）">
       <button class="chip shu" id="fWeak" aria-pressed="false">⚠ 只睇弱點</button>
       <button class="chip" id="fUnknown" aria-pressed="false">只睇未記熟</button>
+      <button class="chip" id="fNoRo" aria-pressed="false">隱藏羅馬字</button>
     </div>
     <div class="row"><label class="lbl">課數</label><div class="row" id="lessons"></div></div>
     <details class="drawer" id="filterDrawer">
@@ -734,8 +1130,8 @@ ruby rt{font-family:var(--jp);font-size:10.5px;color:var(--muted);font-weight:40
 <div class="modal" id="bk" hidden>
   <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="bkT">
     <h2 id="bkT">備份／還原進度</h2>
-    <p class="sub">「已記熟」同「自己標記弱點」只係存喺呢個瀏覽器。換機、清 cache 之前，複製下面段備份碼存低；去到新機貼返落嚟就得。</p>
-    <label for="bkOut">備份碼</label>
+    <p class="sub">「已記熟」、「弱點字」、「連續天數 / XP」同「SRS 複習排程」存喺呢個瀏覽器。換機或清 cache 前，複製備份碼存低就得（完全兼容舊版 v2 備份碼）。</p>
+    <label for="bkOut">備份碼（v3）</label>
     <textarea id="bkOut" readonly rows="4"></textarea>
     <div class="btns"><button class="btn plain" id="bkCopy">複製備份碼</button></div>
     <label for="bkIn">還原：貼返備份碼</label>
@@ -1735,17 +2131,134 @@ const STORIES_DATA = [
   }
 ];
 
+/* ---------- DATE & STORAGE HELPERS ---------- */
+function todayISO(){
+  const d=new Date();
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,"0"), day=String(d.getDate()).padStart(2,"0");
+  return `${y}-${m}-${day}`;
+}
+function addDaysISO(iso,days){
+  const [y,m,d]=iso.split("-").map(Number);
+  const dt=new Date(y,m-1,d+days);
+  return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`;
+}
+function weekDaysISO(){
+  const now=new Date();
+  const dow=(now.getDay()+6)%7; // Mon=0 .. Sun=6
+  const mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-dow);
+  const lbls=["一","二","三","四","五","六","日"];
+  return lbls.map((lbl,i)=>{
+    const dt=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i);
+    const iso=`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`;
+    return {lbl,iso};
+  });
+}
+
 /* ---------- STATE ---------- */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const VALID=new Set(WORDS.map(w=>w.id));
+const WORD_BY_ID=Object.fromEntries(WORDS.map(w=>[w.id,w]));
 const migrate=arr=>[...new Set((arr||[]).map(id=>VALID.has(id)?id:String(id).replace(/:\d+$/,"")).filter(id=>VALID.has(id)))];
 let known=new Set(migrate(store.get("jv-known",[])));
 let uweak=new Set(migrate(store.get("jv-weak",[])));
 store.set("jv-known",[...known]);
 const isWeak=w=>w.weak||uweak.has(w.id);
 
+/* Daily Streak, XP, Quests & SRS State */
+let streak=store.get("jv-streak",{count:0,lastDone:"",days:[]});
+if(!streak||typeof streak!=="object") streak={count:0,lastDone:"",days:[]};
+if(!Array.isArray(streak.days)) streak.days=[];
+
+let xp=store.get("jv-xp",{date:todayISO(),today:0,total:0});
+if(!xp||typeof xp!=="object") xp={date:todayISO(),today:0,total:0};
+
+let quests=store.get("jv-quests",{date:todayISO(),sprint:0,weakRev:0,listen:0});
+if(!quests||typeof quests!=="object") quests={date:todayISO(),sprint:0,weakRev:0,listen:0};
+
+let srs=store.get("jv-srs",{});
+if(!srs||typeof srs!=="object"||Array.isArray(srs)) srs={};
+const SRS_DAYS=[1,3,7,14,30];
+
+function syncDailyRollover(){
+  const td=todayISO();
+  const savedDate=store.get("jv-daily-date","");
+  if(savedDate!==td || xp.date!==td){
+    xp.date=td; xp.today=0;
+    store.set("jv-xp",xp);
+  }
+  if(savedDate!==td || quests.date!==td){
+    quests={date:td,sprint:0,weakRev:0,listen:0};
+    store.set("jv-quests",quests);
+  }
+  if(savedDate!==td) store.set("jv-daily-date",td);
+  // Check if streak expired (neither today nor yesterday completed)
+  const yest=addDaysISO(td,-1);
+  if(streak.lastDone && streak.lastDone!==td && streak.lastDone!==yest && streak.count>0){
+    streak.count=0;
+    store.set("jv-streak",streak);
+  }
+}
+syncDailyRollover();
+
+function addXp(n,pop=true){
+  syncDailyRollover();
+  xp.today=(xp.today||0)+n;
+  xp.total=(xp.total||0)+n;
+  store.set("jv-xp",xp);
+  if(pop) showXpPop("+"+n+" XP");
+}
+function markTodayComplete(){
+  syncDailyRollover();
+  const td=todayISO(), yest=addDaysISO(td,-1);
+  if(streak.lastDone!==td){
+    streak.count = (streak.lastDone===yest) ? (streak.count||0)+1 : 1;
+    streak.lastDone=td;
+  }
+  if(!streak.days.includes(td)){
+    streak.days.push(td);
+    if(streak.days.length>60) streak.days=streak.days.slice(-60);
+  }
+  store.set("jv-streak",streak);
+  quests.sprint=(quests.sprint||0)+1;
+  store.set("jv-quests",quests);
+}
+function incQuest(key){
+  syncDailyRollover();
+  quests[key]=(quests[key]||0)+1;
+  store.set("jv-quests",quests);
+}
+
+function isDueWord(w){
+  const td=todayISO();
+  const rec=srs[w.id];
+  if(rec) return rec.next<=td;
+  return isWeak(w);
+}
+function getDueWords(list=WORDS){
+  const td=todayISO();
+  return list.filter(isDueWord).sort((a,b)=>{
+    const aw=isWeak(a)?1:0, bw=isWeak(b)?1:0;
+    if(aw!==bw) return bw-aw;
+    const an=(srs[a.id]&&srs[a.id].next)||td, bn=(srs[b.id]&&srs[b.id].next)||td;
+    return an.localeCompare(bn);
+  });
+}
+function srsAnswer(wordId,ok){
+  const td=todayISO();
+  const cur=srs[wordId]||{stage:-1,next:td,last:""};
+  if(ok){
+    const nextStage=Math.min(SRS_DAYS.length-1, (cur.stage<0?0:cur.stage+1));
+    srs[wordId]={stage:nextStage,next:addDaysISO(td,SRS_DAYS[nextStage]),last:td};
+    const w=WORD_BY_ID[wordId];
+    if(w && isWeak(w)) incQuest("weakRev");
+  } else {
+    srs[wordId]={stage:0,next:td,last:td};
+  }
+  store.set("jv-srs",srs);
+}
+
 const st={
-  tab:"list",
+  tab:"daily",
   group:"lesson",
   lessons:new Set(LESSON_ORDER),
   subs:new Set(),
@@ -1755,16 +2268,31 @@ const st={
   ff:false,
   bridge:false,
   slow:false,
+  noRo:Boolean(store.get("jv-noro",false)),
+  sfx:store.get("jv-sfx",true)!==false,
+  /* flashcards */
+  cardDueOnly:false,
   /* grammar tab state */
   gsub:"patterns",
   glesson:"ALL",
   gq:"",
   furi:true,
-  storyZh:true
+  storyZh:true,
+  /* conjugation drill state */
+  conjMode:"all"
 };
 
 const GROUPS={lesson:"按課",pos:"按詞性",theme:"按主題",gram:"按文法",te:"按て形"};
 const $=id=>document.getElementById(id);
+
+/* ---------- READING ASSISTANCE (HIDE ROMAJI) ---------- */
+function applyNoRo(){
+  document.body.classList.toggle("hide-ro",st.noRo);
+  const b=$("fNoRo");
+  if(b) b.setAttribute("aria-pressed",st.noRo);
+  store.set("jv-noro",st.noRo);
+}
+applyNoRo();
 
 /* ---------- THEME TOGGLE ---------- */
 function applyTheme(t){
@@ -1785,7 +2313,64 @@ $("themeBtn").onclick=()=>{
   applyTheme(nowDark ? "light" : "dark");
 };
 
-/* ---------- FURIGANA & AUDIO HELPERS ---------- */
+/* ---------- WEB AUDIO API SFX (ZERO EXTERNAL MP3s) ---------- */
+let audioCtx=null;
+function getAudioCtx(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return null;
+    if(!audioCtx) audioCtx=new AC();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    return audioCtx;
+  }catch(e){return null;}
+}
+function playTone(freq,dur,type="sine",vol=0.11,delay=0,endFreq=null){
+  if(!st.sfx) return;
+  const ctx=getAudioCtx(); if(!ctx) return;
+  try{
+    const t=ctx.currentTime+delay;
+    const o=ctx.createOscillator();
+    const g=ctx.createGain();
+    o.type=type;
+    o.frequency.setValueAtTime(freq,t);
+    if(endFreq) o.frequency.exponentialRampToValueAtTime(endFreq,t+dur);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.linearRampToValueAtTime(vol,t+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t+dur+0.02);
+  }catch(e){}
+}
+const sfx={
+  tap(){playTone(520,0.045,"triangle",0.045,0,460);},
+  ok(){
+    playTone(523.25,0.16,"sine",0.11,0);
+    playTone(659.25,0.2,"triangle",0.09,0.075);
+  },
+  no(){
+    playTone(195,0.15,"triangle",0.11,0,132);
+  },
+  win(){
+    [523.25,659.25,783.99,1046.5].forEach((f,i)=>playTone(f,0.26,"sine",0.1,i*0.085));
+  }
+};
+function applySfxBtn(){
+  $("sfxBtn").textContent = st.sfx ? "🔊" : "🔇";
+  $("sfxBtn").title = st.sfx ? "音效已開（撳靜音）" : "音效已關（撳開啟）";
+  store.set("jv-sfx",st.sfx);
+}
+applySfxBtn();
+$("sfxBtn").onclick=()=>{st.sfx=!st.sfx;applySfxBtn();if(st.sfx) sfx.tap();};
+
+function showXpPop(text){
+  const el=document.createElement("div");
+  el.className="xp-pop";
+  el.textContent=text;
+  document.body.append(el);
+  setTimeout(()=>el.remove(),1000);
+}
+
+/* ---------- FURIGANA & iOS-SAFE AUDIO HELPERS ---------- */
 function renderRuby(s){
   return s.replace(/([一-龯々ヶ]+)\[([^\]]+)\]/g,"<ruby>$1<rt>$2</rt></ruby>");
 }
@@ -1805,23 +2390,142 @@ function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTim
 function sayText(kana){
   return kana.replace(/[〜~]/g,"").replace(/[()（）]/g,"").replace(/／/g,"、").replace(/^T/,"ティー").replace(/^L/,"エル");
 }
-function speak(kana){
+
+let cachedJaVoice=null, speechUnlocked=false, speakTimer=null;
+function loadJaVoice(){
+  try{
+    const s=window.speechSynthesis;
+    if(!s) return;
+    const vs=s.getVoices()||[];
+    cachedJaVoice = vs.find(v=>/^ja[-_]JP$/i.test(v.lang)) || vs.find(v=>/^ja/i.test(v.lang)) || null;
+  }catch(e){}
+}
+try{
+  if(window.speechSynthesis){
+    loadJaVoice();
+    window.speechSynthesis.onvoiceschanged=loadJaVoice;
+  }
+}catch(e){}
+
+/* Unlock iOS Safari speechSynthesis + Web Audio on first tap */
+function unlockAudioOnce(){
+  if(speechUnlocked) return;
+  speechUnlocked=true;
+  loadJaVoice();
+  getAudioCtx();
+  try{
+    if(window.speechSynthesis && window.SpeechSynthesisUtterance){
+      const u=new SpeechSynthesisUtterance("");
+      u.volume=0; u.lang="ja-JP";
+      window.speechSynthesis.speak(u);
+    }
+  }catch(e){}
+}
+["pointerdown","touchstart","keydown"].forEach(ev=>document.addEventListener(ev,unlockAudioOnce,{once:true,passive:true}));
+
+function speak(kana,forceSlow=false){
   try{
     const s=window.speechSynthesis;
     if(!s||!window.SpeechSynthesisUtterance){toast("呢個瀏覽器唔支援發音，試吓用 Chrome 或 Safari 開");return;}
+    clearTimeout(speakTimer);
     s.cancel();
-    const u=new SpeechSynthesisUtterance(sayText(kana));
-    u.lang="ja-JP";
-    const vs=s.getVoices();
-    const v=vs.find(v=>/^ja/i.test(v.lang));
-    if(v) u.voice=v; else if(vs.length) toast("部機未有日文語音：去系統設定加「日文」語音就有聲");
-    u.rate=st.slow?0.62:0.95;
-    s.speak(u);
+    loadJaVoice();
+    const run=()=>{
+      const u=new SpeechSynthesisUtterance(sayText(kana));
+      u.lang="ja-JP";
+      if(cachedJaVoice) u.voice=cachedJaVoice;
+      u.rate=(st.slow||forceSlow)?0.62:0.95;
+      s.speak(u);
+    };
+    speakTimer=setTimeout(run,35);
   }catch(e){toast("發唔到聲，試吓用瀏覽器直接開呢頁");}
 }
-try{window.speechSynthesis&&window.speechSynthesis.getVoices();}catch(e){}
 const sayBtn=(text,cls="")=>`<button class="say ${cls}" data-say="${text.replace(/"/g,"&quot;")}" aria-label="聽發音" title="聽發音">🔊</button>`;
-function bindSay(root){root.querySelectorAll("[data-say]").forEach(b=>{b.onclick=e=>{e.stopPropagation();speak(b.dataset.say);};});}
+function bindSay(root){root.querySelectorAll("[data-say]").forEach(b=>{b.onclick=e=>{e.stopPropagation();speak(b.dataset.say,b.dataset.slow==="1");};});}
+
+/* ---------- DAILY SPRINT EXERCISE BANKS ---------- */
+const SENTENCE_BANK = [
+  {lesson:"L7",zh:"我阿哥著緊 T 恤。",tiles:["あには","Tシャツを","きています"],say:"あには Tシャツを きています",note:"着る（きる）係 Ru 動詞 → 着て（きて）＋ います！"},
+  {lesson:"L7",zh:"我唔知嗰個電話號碼。",tiles:["その","でんわばんごうを","しりません"],say:"その でんわばんごうを しりません",note:"「我知」係 知っています，但否定一定要用「知りません」！"},
+  {lesson:"L7",zh:"Mary 頭髮好長。",tiles:["メアリーさんは","かみが","ながいです"],say:"メアリーさんは かみが ながいです",note:"描述局部外貌用「X は Y が 形容詞」。"},
+  {lesson:"L7",zh:"我家姐住喺大阪。",tiles:["あねは","おおさかに","すんでいます"],say:"あねは おおさかに すんでいます",note:"長期居住狀態要用「〔地方〕に 住んでいます」。"},
+  {lesson:"L7",zh:"我細佬好高。",tiles:["おとうとは","せが","たかいです"],say:"おとうとは せが たかいです",note:"講人身高一定要用「背が高い（せがたかい）」。"},
+  {lesson:"L7",zh:"呢間餐廳又平又好食。",tiles:["この レストランは","やすくて","おいしいです"],say:"この レストランは やすくて おいしいです",note:"い形容詞連接用「刪 い ＋ くて」。"},
+  {lesson:"L7",zh:"我屋企有四個人。",tiles:["わたしの かぞくは","よにん","です"],say:"わたしの かぞくは よにんです",note:"4 個人讀「よにん」（冇 ん）！"},
+  {lesson:"L6",zh:"我幫你拎行李好唔好？",tiles:["にもつを","もち","ましょうか"],say:"にもつを もちましょうか",note:"〜ましょうか 要接 ます形詞幹（持ちましょうか），句尾係 か！"},
+  {lesson:"L6",zh:"喺呢度影相得唔得呀？",tiles:["ここで","しゃしんを","とってもいいですか"],say:"ここで しゃしんを とってもいいですか",note:"尋求許可：動作地點 で ＋ て形 ＋ もいいですか。"},
+  {lesson:"L6",zh:"呢度唔准食煙。",tiles:["ここで","たばこを","すってはいけません"],say:"ここで たばこを すってはいけません",note:"禁止用「て形 ＋ はいけません」（は 讀 wa）。"},
+  {lesson:"L6",zh:"請你講慢少少。",tiles:["ゆっくり","はなして","ください"],say:"ゆっくり はなしてください",note:"話す（す尾）→ 話して ＋ ください。"},
+  {lesson:"L5",zh:"上星期唔得閒。",tiles:["せんしゅうは","ひま","じゃありませんでした"],say:"せんしゅうは ひまじゃありませんでした",note:"暇（ひま）係 な形容詞，過去否定係 じゃありませんでした！"},
+  {lesson:"L5",zh:"我好鍾意日本嘢食。",tiles:["わたしは","にほんの たべものが","だいすきです"],say:"わたしは にほんの たべものが だいすきです",note:"好き・大好き前面對象一定要用助詞「が」。"},
+  {lesson:"L4",zh:"間 Café 喺書店同郵局中間。",tiles:["カフェは","ほんやと ゆうびんきょくの","あいだに あります"],say:"カフェは ほんやと ゆうびんきょくの あいだに あります",note:"「間（あいだ）」前面一定要有「A と B の」，死物用 あります。"},
+  {lesson:"L4",zh:"琴日邊度都冇去。",tiles:["きのうは","どこにも","いきませんでした"],say:"きのうは どこにも いきませんでした",note:"完全否定「どこにも」要保留 に，配過去否定 ませんでした。"},
+  {lesson:"L3",zh:"一齊去睇戲好唔好？",tiles:["いっしょに","えいがを","みませんか"],say:"いっしょに えいがを みませんか",note:"禮貌邀請用「〜ませんか」（問句先用 〜ますか）。"}
+];
+
+const FILL_BANK = [
+  {lesson:"L7",q:"兄(あに)は Tシャツを ＿＿＿ います。（著緊）",opts:["着て（きて）","着って（きって）","着んで（きんで）","着いて（きいて）"],ans:0,say:"あには Tシャツを きています",note:"「着る（きる）」係 Ru 動詞 → 刪 る 加 て → 着て（きて）。"},
+  {lesson:"L7",q:"その 電話番号(でんわばんごう)を ＿＿＿。（我唔知）",opts:["知りません","知っていません","知りました","知っています"],ans:0,say:"その でんわばんごうを しりません",note:"「知っています」嘅否定係特例「知りません」，唔講 知っていません！"},
+  {lesson:"L7",q:"山下(やました)先生は 親切(しんせつ)＿＿＿ 頭(あたま)が いいです。",opts:["で","くて","な","に"],ans:0,say:"やましたせんせいは しんせつで あたまが いいです",note:"な形容詞（親切）連接後面形容詞要變「〜で」。"},
+  {lesson:"L7",q:"デパートへ 靴(くつ)を ＿＿＿ 行(い)きました。（去買鞋）",opts:["買いに","買ってに","買うに","買いで"],ans:0,say:"デパートへ くつを かいに いきました",note:"移動目的用「ます形詞幹 ＋ に ＋ 行く」→ 買いに行きます。"},
+  {lesson:"L6",q:"荷物(にもつ)を ＿＿＿。（我幫你拎好唔好？）",opts:["持ちましょうか","持ってましょうか","持ちましょうは","持てましょうか"],ans:0,say:"にもつを もちましょうか",note:"〜ましょうか 要接 ます形詞幹（持ち），句尾疑問助詞係「か」！"},
+  {lesson:"L6",q:"友だちと 公園(こうえん)で ＿＿＿ います。（玩緊）",opts:["遊んで（あそんで）","遊んて（あそんて）","遊って（あそって）","遊いで（あそいで）"],ans:0,say:"ともだちと こうえんで あそんでいます",note:"「遊ぶ（ぶ尾）」屬 むぶぬ 組 → 一定要有濁音「んで」→ 遊んで！"},
+  {lesson:"L6",q:"明日(あした)、うちへ ＿＿＿ ください。（請你嚟）",opts:["来て（きて）","切って（きって）","来って（くって）","来いて（きいて）"],ans:0,say:"あした うちへ きてください",note:"不規則動詞「来る（くる）」て形係「来て（きて）」，冇促音っ！"},
+  {lesson:"L5",q:"先週(せんしゅう)は ＿＿＿。（唔得閒）",opts:["ひまじゃありませんでした","ひまくなかったです","ひまじゃなかったでした","ひまませんでした"],ans:0,say:"せんしゅうは ひまじゃありませんでした",note:"「暇（ひま）」係 な形容詞，過去否定係 ひまじゃありませんでした！"},
+  {lesson:"L5",q:"昨日(きのう)は 天気(てんき)が ＿＿＿。（唔好）",opts:["よくなかったです","いくなかったです","いいじゃありませんでした","よかったです"],ans:0,say:"きのうは てんきが よくなかったです",note:"特例「いい」變化用詞幹「よ-」→ よくない・よかった・よくなかった！"},
+  {lesson:"L5",q:"沖縄(おきなわ)は ＿＿＿ 海(うみ)が あります。（靚）",opts:["きれいな","きれいの","きれいく","きれいで"],ans:0,say:"おきなわは きれいな うみが あります",note:"「きれい」係 な形容詞！修飾名詞一定要加「な」→ きれいな海。"},
+  {lesson:"L5",q:"毎日(まいにち) バス＿＿＿ 乗(の)ります。（搭巴士）",opts:["に","で","を","が"],ans:0,say:"まいにち バスに のります",note:"搭車用「に」：想像跳「入」架車入面 → バスに乗る！"},
+  {lesson:"L4",q:"公園(こうえん)に 犬(いぬ)が ＿＿＿。（有隻狗）",opts:["います","あります","です","します"],ans:0,say:"こうえんに いぬが います",note:"識郁嘅人同動物用「います」，死物先用「あります」。"},
+  {lesson:"L4",q:"私(わたし)は 日本語(にほんご)＿＿＿ わかります。",opts:["が","を","に","で"],ans:0,say:"わたしは にほんごが わかります",note:"「が 三兄弟」：ある・いる・わかる・すき・きらい 前面用「が」！"},
+  {lesson:"L4",q:"昨日(きのう)、図書館(としょかん)＿＿＿ 勉強(べんきょう)しました。",opts:["で","に","を","へ"],ans:0,say:"きのう としょかんで べんきょうしました",note:"做動作嘅地點（動態）用「で」；存在地點（靜態）先用「に」。"},
+  {lesson:"L4",q:"昨日(きのう)は 勉強(べんきょう)＿＿＿。（冇溫書）",opts:["しませんでした","しませんした","しないでした","しませんです"],ans:0,say:"きのうは べんきょうしませんでした",note:"動詞過去否定係「〜ませんでした」，唔好漏「で」！"},
+  {lesson:"L4",q:"20 號（二十日）嘅正確日文讀音係？",opts:["はつか","にじゅうにち","にじゅうか","ふつか"],ans:0,say:"はつか",note:"20 日特例讀音：はつか（發達日 faat → はつ）！"},
+  {lesson:"L3",q:"テレビは あまり ＿＿＿。",opts:["見ません","見ます","見ました","見ましょう"],ans:0,say:"テレビは あまり みません",note:"「あまり」同「ぜんぜん」後面一定要配否定形（ません）！"},
+  {lesson:"L2",q:"＿＿＿ かばんは だれの ですか。（呢個袋）",opts:["この","これ","ここは","これの"],ans:0,say:"この かばんは だれの ですか",note:"後接名詞一定要用「この＋名詞」，中間唔加 は 或 の！"},
+  {lesson:"L2",q:"300 日元（三百円）嘅正確讀音係？",opts:["さんびゃくえん","さんひゃくえん","さんぴゃくえん","さびゃくえん"],ans:0,say:"さんびゃくえん",note:"ん 後面變濁音：三百＝さんびゃく（六百 ろっぴゃく、八百 はっぴゃく）。"},
+  {lesson:"L1",q:"「4 點鐘」嘅正確日文讀音係？",opts:["よじ","よんじ","しじ","しちじ"],ans:0,say:"よじ",note:"時間三大特例：4 時 よじ、7 時 しちじ、9 時 くじ！"}
+];
+
+/* ---------- CONJUGATION DRILL BANK (Adjectives + Dynamic Verbs) ---------- */
+const ADJ_DRILL = [
+  {base:"ひま（な形）",target:"現在否定",ans:"ひまじゃありません",d:["ひまくないです","ひまありません","ひまじゃないでした"],rule:"な形容詞否定：＋ じゃありません（千祈唔加 くない）",say:"ひまじゃありません"},
+  {base:"ひま（な形）",target:"過去否定",ans:"ひまじゃありませんでした",d:["ひまくなかったです","ひまじゃありませんした","ひまでした"],rule:"な形容詞過去否定：＋ じゃありませんでした",say:"ひまじゃありませんでした"},
+  {base:"きれい（な形）",target:"現在否定",ans:"きれいじゃありません",d:["きれいくないです","きれじゃないです","きれいありません"],rule:"⚠ きれい 係 な形容詞！否定係 きれいじゃありません",say:"きれいじゃありません"},
+  {base:"きれい（な形）",target:"過去肯定",ans:"きれいでした",d:["きれいかったです","きれいかった","きれかったです"],rule:"⚠ きれい 係 な形容詞！過去肯定係 きれいでした",say:"きれいでした"},
+  {base:"いい（い形・特例）",target:"現在否定",ans:"よくないです",d:["いくないです","いいじゃないです","よじゃありません"],rule:"特例 いい 變位詞幹一律用「よ-」→ よくないです",say:"よくないです"},
+  {base:"いい（い形・特例）",target:"過去肯定",ans:"よかったです",d:["いかったです","いいでした","よかったでした"],rule:"特例 いい 過去肯定 → よかったです",say:"よかったです"},
+  {base:"いい（い形・特例）",target:"過去否定",ans:"よくなかったです",d:["いくなかったです","よじゃありませんでした","いいくなかったです"],rule:"特例 いい 過去否定 → よくなかったです",say:"よくなかったです"},
+  {base:"かっこいい（い形・特例）",target:"過去肯定",ans:"かっこよかったです",d:["かっこいかったです","かっこいいでした","かっこよくないです"],rule:"かっこいい 尾係 いい，變位同 いい 一樣 → かっこよかったです",say:"かっこよかったです"},
+  {base:"むずかしい（い形）",target:"過去否定",ans:"むずかしくなかったです",d:["むずかしいじゃありませんでした","むずかしくありません","むずかしかったです"],rule:"い形容詞過去否定：刪 い ＋ くなかったです",say:"むずかしくなかったです"},
+  {base:"たのしい（い形）",target:"過去肯定",ans:"たのしかったです",d:["たのしいでした","たのしくかったです","たのしでした"],rule:"い形容詞過去肯定：刪 い ＋ かったです",say:"たのしかったです"},
+  {base:"いそがしい（い形）",target:"現在否定",ans:"いそがしくないです",d:["いそがしいじゃありません","いそがしじゃないです","いそがしくなかったです"],rule:"い形容詞現在否定：刪 い ＋ くないです",say:"いそがしくないです"},
+  {base:"しずか（な形）",target:"過去肯定",ans:"しずかでした",d:["しずかかったです","しずかなでした","しずかじゃありません"],rule:"な形容詞過去肯定：直接 ＋ でした",say:"しずかでした"},
+  {base:"しんせつ（な形）",target:"て形（連接）",ans:"しんせつで",d:["しんせつくて","しんせつなで","しんせつて"],rule:"な形容詞て形連接：直接 ＋ で（親切で 頭がいい）",say:"しんせつで"},
+  {base:"やすい（い形）",target:"て形（連接）",ans:"やすくて",d:["やすいで","やすで","やすって"],rule:"い形容詞て形連接：刪 い ＋ くて（安くて おいしい）",say:"やすくて"},
+  {base:"あつい（暑い・い形）",target:"過去否定",ans:"あつくなかったです",d:["あついじゃありませんでした","あつかったです","あつくないです"],rule:"い形容詞過去否定：刪 い ＋ くなかったです",say:"あつくなかったです"},
+  {base:"べんり（な形）",target:"現在否定",ans:"べんりじゃありません",d:["べんりくないです","べんりじゃありませんでした","べんりじゃないでした"],rule:"な形容詞現在否定：＋ じゃありません",say:"べんりじゃありません"}
+];
+
+function makeVerbTeDrill(w){
+  const stem=w.kana.slice(0,-1);
+  const cand=new Set();
+  if(w.kana.endsWith("くる")){ ["きって","くって","くいて"].forEach(x=>cand.add(w.kana.slice(0,-2)+x)); }
+  else if(w.kana.endsWith("する")){ ["すって","しんで","すいて"].forEach(x=>cand.add(w.kana.slice(0,-2)+x)); }
+  else if(w.kana==="いく"){ ["いいて","いんで","いして"].forEach(x=>cand.add(x)); }
+  else {
+    [stem+"って",stem+"んで",stem+"んて",stem+"いて",stem+"いで",stem+"して",stem+"て"].forEach(x=>{if(x!==w.te) cand.add(x);});
+  }
+  const d=[...cand].filter(x=>x!==w.te).sort(()=>Math.random()-.5).slice(0,3);
+  return {
+    base:`${w.kana}${w.kanji?`（${w.kanji}）`:""} · ${w.mean}`,
+    target:"て形",
+    ans:w.te,
+    d,
+    rule:`${POS[w.pos]}｜${TE[w.teg]}`,
+    say:w.te,
+    wordId:w.id
+  };
+}
 
 function chip(label,pressed,on,cls=""){const b=document.createElement("button");b.className="chip "+cls;b.textContent=label;b.setAttribute("aria-pressed",pressed);b.onclick=on;return b;}
 
@@ -1834,8 +2538,8 @@ function subOptions(){
 function subKey(w){return st.group==="theme"?w.theme:st.group==="gram"?w.gram:st.group==="te"?w.teg:w.pos;}
 
 function renderControls(){
-  $("vocabPanel").hidden = st.tab==="gram";
-  if(st.tab==="gram") return;
+  $("vocabPanel").hidden = (st.tab==="gram" || st.tab==="daily");
+  if(st.tab==="gram" || st.tab==="daily") return;
   const g=$("groupBy");g.innerHTML="";
   Object.entries(GROUPS).forEach(([k,v])=>g.append(chip(v,st.group===k,()=>{st.group=k;st.subs=new Set();resetRun();renderAll();})));
   const l=$("lessons");l.innerHTML="";
@@ -1849,6 +2553,7 @@ function renderControls(){
   subOptions().forEach(([k,v])=>s.append(chip(st.group==="gram"?v.split("（")[0]:v,st.subs.has(k),()=>{st.subs.has(k)?st.subs.delete(k):st.subs.add(k);resetRun();renderAll();})));
   $("fWeak").setAttribute("aria-pressed",st.weak);
   $("fUnknown").setAttribute("aria-pressed",st.unknown);
+  $("fNoRo").setAttribute("aria-pressed",st.noRo);
   $("fFF").setAttribute("aria-pressed",st.ff);
   $("fBridge").setAttribute("aria-pressed",st.bridge);
   $("fSlow").setAttribute("aria-pressed",st.slow);
@@ -1899,6 +2604,487 @@ function wordEl(w){
   return d;
 }
 
+/* ---------- DAILY SPRINT TAB (DUOLINGO-STYLE 5-MIN WORKOUT) ---------- */
+let sp=null;
+
+function pickSmartWords(count,excludeIds=new Set()){
+  const due=getDueWords(WORDS).filter(w=>!excludeIds.has(w.id));
+  const l7=WORDS.filter(w=>w.lesson==="L7"&&!excludeIds.has(w.id)).sort(()=>Math.random()-.5);
+  const past=WORDS.filter(w=>w.lesson!=="L7"&&!excludeIds.has(w.id)).sort(()=>Math.random()-.5);
+  const out=[]; const seenK=new Set(); const seenM=new Set();
+  const tryAdd=arr=>{
+    for(const w of arr){
+      if(out.length>=count) break;
+      if(excludeIds.has(w.id)||seenK.has(w.kana)||seenM.has(w.mean)) continue;
+      out.push(w); excludeIds.add(w.id); seenK.add(w.kana); seenM.add(w.mean);
+    }
+  };
+  tryAdd(due.slice(0,Math.ceil(count/2)));
+  tryAdd(l7.slice(0,Math.ceil(count/2)));
+  tryAdd(past);
+  tryAdd(WORDS.filter(w=>!excludeIds.has(w.id)));
+  return out;
+}
+
+function startDailySprint(){
+  const usedWords=new Set();
+  const pick=arr=>[...arr].sort(()=>Math.random()-.5);
+  const sents=pick(SENTENCE_BANK);
+  const fills=pick(FILL_BANK);
+
+  const makeMatch=()=>{
+    const ws=pickSmartWords(4,usedWords);
+    return {
+      type:"match",
+      pairs:ws,
+      left:[...ws].sort(()=>Math.random()-.5),
+      right:[...ws].sort(()=>Math.random()-.5),
+      matched:new Set(),
+      selL:null, selR:null, errL:null, errR:null, mistakes:0, done:false, requeued:false
+    };
+  };
+  const makeSentence=s=>({
+    type:"sentence",
+    data:s,
+    shuffled:s.tiles.map((t,idx)=>({t,idx})).sort(()=>Math.random()-.5),
+    picked:[],
+    checked:null, // "ok" | "no"
+    requeued:false
+  });
+  const makeFill=f=>({
+    type:"fill",
+    data:f,
+    opts:f.opts.map((t,i)=>({t,ok:i===f.ans})).sort(()=>Math.random()-.5),
+    picked:null,
+    requeued:false
+  });
+  const makeAudio=()=>{
+    const [w]=pickSmartWords(1,usedWords);
+    const others=[]; const seen=new Set([w.kana]); const seenM=new Set([w.mean]);
+    WORDS.filter(x=>x.pos===w.pos||Math.random()<.3).sort(()=>Math.random()-.5).forEach(x=>{
+      if(others.length<3&&!seen.has(x.kana)&&!seenM.has(x.mean)){others.push(x);seen.add(x.kana);seenM.add(x.mean);}
+    });
+    return {
+      type:"audio",
+      w,
+      opts:[w,...others].sort(()=>Math.random()-.5),
+      picked:null,
+      autoPlayed:false,
+      requeued:false
+    };
+  };
+
+  const queue=[
+    makeMatch(),
+    makeFill(fills[0]),
+    makeSentence(sents[0]),
+    makeAudio(),
+    makeMatch(),
+    makeSentence(sents[1]),
+    makeFill(fills[1]),
+    makeAudio()
+  ];
+  sp={
+    queue,
+    idx:0,
+    total:queue.length,
+    doneCount:0,
+    combo:0,
+    maxCombo:0,
+    firstCorrect:0,
+    firstTotal:0,
+    earnedXp:0,
+    completed:false
+  };
+  sfx.tap();
+  renderAll();
+}
+
+function renderDaily(){
+  syncDailyRollover();
+  const v=$("view"); v.innerHTML="";
+  if(sp){ renderDailySprint(v); return; }
+
+  const td=todayISO();
+  const dueList=getDueWords(WORDS);
+  const xpPct=Math.min(100,Math.round(((xp.today||0)/50)*100));
+  const wdays=weekDaysISO();
+
+  const wrap=document.createElement("div"); wrap.className="daily-wrap";
+
+  /* 1. Streak, XP & 7-day Calendar Card */
+  const topCard=document.createElement("section"); topCard.className="d-card";
+  topCard.innerHTML=`
+    <div class="d-top">
+      <div class="streak-pill">🔥 連續 ${streak.count||0} 日</div>
+      <div class="xp-block">
+        <div class="xp-row"><span>今日進度 <b>${xp.today||0} / 50 XP</b></span><span>累計 ${xp.total||0} XP</span></div>
+        <div class="bar-track"><div class="bar-fill ${xpPct>=100?"ok":""}" style="width:${xpPct}%"></div></div>
+      </div>
+    </div>
+    <div class="week-strip" aria-label="本週打卡紀錄">
+      ${wdays.map(d=>{
+        const isDone=streak.days.includes(d.iso);
+        const isTd=d.iso===td;
+        return `<div class="wday ${isTd?"today":""} ${isDone?"done":""}">
+          <span>${d.lbl}</span>
+          <div class="wday-seal" aria-label="${isDone?"已完成":"未完成"}">${isDone?"済":""}</div>
+        </div>`;
+      }).join("")}
+    </div>`;
+  wrap.append(topCard);
+
+  /* 2. Hero Sprint Card */
+  const hero=document.createElement("section"); hero.className="hero-sprint";
+  hero.innerHTML=`
+    <div>
+      <h2>今日 5 分鐘混合特訓</h2>
+      <p>8 關結合 <b>L7 核心＋弱點字＋過往重溫</b>（配對・重組句子・助詞變位・聽力）</p>
+      <p style="margin-top:4px;font-size:12.5px;color:var(--indigo-deep)">📅 今日到期複習：<b>${dueList.length} 個字</b></p>
+    </div>
+    <button class="btn start-btn" id="startSprintBtn">開始今日練習 →</button>`;
+  wrap.append(hero);
+
+  /* 3. Today's Quest Checklist */
+  const qCard=document.createElement("section"); qCard.className="d-card";
+  const qList=[
+    {lbl:"完成 1 次每日練習",cur:Math.min(1,quests.sprint||0),goal:1},
+    {lbl:"複習 5 個弱點字",cur:Math.min(5,quests.weakRev||0),goal:5},
+    {lbl:"聽力練習 3 題",cur:Math.min(3,quests.listen||0),goal:3}
+  ];
+  qCard.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <b style="font-family:var(--jp-serif);font-size:17px">今日任務清單</b>
+      <span style="font-size:12px;color:var(--muted)">${qList.filter(q=>q.cur>=q.goal).length} / 3 完成</span>
+    </div>
+    <div class="quests">
+      ${qList.map(q=>{
+        const ok=q.cur>=q.goal;
+        return `<div class="qitem ${ok?"done":""}">
+          <div class="qitem-l"><span class="qcheck">${ok?"✓":""}</span><span>${q.lbl}</span></div>
+          <span class="qitem-r">${q.cur} / ${q.goal}</span>
+        </div>`;
+      }).join("")}
+    </div>`;
+  wrap.append(qCard);
+
+  /* 4. Quick Jump Cards (SRS Due Flashcards + Conjugation Drill) */
+  const qrow=document.createElement("div"); qrow.className="quick-row";
+  qrow.innerHTML=`
+    <button class="quick-card" id="goDueCards">
+      <b>🃏 今日到期複習字卡（${dueList.length}）</b>
+      <span>按 SRS 記憶曲線優先重溫到期＋弱點字</span>
+    </button>
+    <button class="quick-card" id="goConjDrill">
+      <b>⚡ 變位特訓（て形・形容詞）</b>
+      <span>快打訓練動詞て形、い／な形容詞過去否定</span>
+    </button>`;
+  wrap.append(qrow);
+
+  v.append(wrap);
+  $("startSprintBtn").onclick=startDailySprint;
+  $("goDueCards").onclick=()=>{st.cardDueOnly=true;switchTab("card");};
+  $("goConjDrill").onclick=()=>{st.gsub="conj";switchTab("gram");};
+}
+
+function renderDailySprint(v){
+  const box=document.createElement("div"); box.className="sp-wrap";
+
+  /* Completion Screen */
+  if(sp.idx>=sp.queue.length){
+    if(!sp.completed){
+      sp.completed=true;
+      markTodayComplete();
+      addXp(10,false);
+      sp.earnedXp+=10;
+      sfx.win();
+    }
+    const acc=sp.firstTotal?Math.round((sp.firstCorrect/sp.firstTotal)*100):100;
+    box.innerHTML=`
+      <div class="qbox done-box">
+        <div class="hanko-big" aria-label="今日完成印章"><span>今日</span><span>完成</span></div>
+        <h2 style="font-family:var(--jp-serif);margin:6px 0 2px;font-size:22px">5 分鐘特訓過關！</h2>
+        <p style="margin:0;font-size:13.5px;color:var(--muted)">已經幫你喺今日日曆蓋咗朱印 済</p>
+        <div class="done-stats">
+          <div class="dstat"><b>+${sp.earnedXp}</b><span>獲得 XP</span></div>
+          <div class="dstat"><b>🔥 ${streak.count} 日</b><span>連續天數</span></div>
+          <div class="dstat"><b>${acc}%</b><span>首答準確率</span></div>
+        </div>
+        <div class="btns" style="margin-top:6px">
+          <button class="btn start-btn" id="spHome">返去每日總覽</button>
+          <button class="btn plain" id="spAgain">再練一輪</button>
+        </div>
+      </div>`;
+    v.append(box);
+    $("spHome").onclick=()=>{sp=null;renderAll();};
+    $("spAgain").onclick=startDailySprint;
+    return;
+  }
+
+  const step=sp.queue[sp.idx];
+  const pct=Math.min(100,Math.round((sp.doneCount/sp.total)*100));
+  const hdr=document.createElement("div"); hdr.className="sp-hdr";
+  hdr.innerHTML=`
+    <button class="icon-btn" id="spExit" aria-label="退出練習" title="退出練習">✕</button>
+    <div class="bar-track"><div class="bar-fill ok" style="width:${pct}%"></div></div>
+    ${sp.combo>=2?`<span class="combo-badge">🔥 ${sp.combo} 連擊!</span>`:`<span style="font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums">${sp.doneCount}/${sp.total}</span>`}`;
+  box.append(hdr);
+
+  const qbox=document.createElement("div"); qbox.className="qbox";
+  if(step.requeued){
+    const rq=document.createElement("div"); rq.className="requeue-pill";
+    rq.textContent="↺ 錯題重做（答啱先過關）";
+    qbox.append(rq);
+  }
+
+  const advance=()=>{sp.idx++;renderAll();};
+  const requeueStep=cloned=>{
+    cloned.requeued=true;
+    sp.queue.push(cloned);
+  };
+
+  /* Type 1: Match Pairs */
+  if(step.type==="match"){
+    qbox.innerHTML+=`
+      <div class="sp-type">配對消除 · 撳左邊日文再撳右邊意思</div>
+      <div class="mp-grid">
+        <div class="mp-col" id="mpL"></div>
+        <div class="mp-col" id="mpR"></div>
+      </div>
+      <div class="fb" id="mpFb"></div>`;
+    box.append(qbox); v.append(box);
+
+    const mpL=$("mpL"), mpR=$("mpR");
+    const checkPair=()=>{
+      if(!step.selL || !step.selR) return;
+      if(step.selL===step.selR){
+        const w=WORD_BY_ID[step.selL];
+        step.matched.add(step.selL);
+        step.selL=null; step.selR=null;
+        sfx.ok();
+        if(w){ speak(w.kana); srsAnswer(w.id,true); }
+        if(step.matched.size>=step.pairs.length){
+          step.done=true;
+          if(!step.requeued){ sp.firstTotal++; if(step.mistakes===0) sp.firstCorrect++; }
+          sp.doneCount++; sp.combo++; sp.maxCombo=Math.max(sp.maxCombo,sp.combo);
+          addXp(10); sp.earnedXp+=10;
+          qbox.classList.add("pulse-ok");
+          renderAll();
+          setTimeout(()=>{ if(sp && sp.queue[sp.idx]===step) advance(); },550);
+          return;
+        }
+        renderAll();
+      } else {
+        step.mistakes++; sp.combo=0;
+        step.errL=step.selL; step.errR=step.selR;
+        sfx.no();
+        qbox.classList.add("shake");
+        renderAll();
+        setTimeout(()=>{
+          step.selL=null; step.selR=null; step.errL=null; step.errR=null;
+          renderAll();
+        },420);
+      }
+    };
+
+    step.left.forEach(w=>{
+      const b=document.createElement("button");
+      b.className="mp-item"+(step.matched.has(w.id)?" matched":"")+(step.selL===w.id?" sel":"")+(step.errL===w.id?" err":"");
+      b.textContent=w.kana;
+      b.onclick=()=>{if(step.matched.has(w.id)||step.errL) return; sfx.tap(); speak(w.kana); step.selL=(step.selL===w.id)?null:w.id; checkPair(); if(!step.selR) renderAll();};
+      mpL.append(b);
+    });
+    step.right.forEach(w=>{
+      const b=document.createElement("button");
+      b.className="mp-item zh"+(step.matched.has(w.id)?" matched":"")+(step.selR===w.id?" sel":"")+(step.errR===w.id?" err":"");
+      b.textContent=w.mean;
+      b.onclick=()=>{if(step.matched.has(w.id)||step.errR) return; sfx.tap(); step.selR=(step.selR===w.id)?null:w.id; checkPair(); if(!step.selL) renderAll();};
+      mpR.append(b);
+    });
+  }
+
+  /* Type 2: Sentence Builder */
+  else if(step.type==="sentence"){
+    const s=step.data;
+    qbox.innerHTML+=`
+      <div class="sp-type">重組句子 · ${LESSON_LABEL[s.lesson]||s.lesson}</div>
+      <div class="q" style="font-size:21px">「${s.zh}」</div>
+      <div class="tray ${step.picked.length?"has-items":""}" id="sTray">
+        ${step.picked.length?"":`<span class="tray-ph">撳下面啲日文詞塊，按順序砌返句日文</span>`}
+      </div>
+      <div class="tiles" id="sTiles"></div>
+      <div class="fb" id="sFb"></div>
+      <div class="btns" id="sBtns"></div>`;
+    box.append(qbox); v.append(box);
+
+    const tray=$("sTray"), tiles=$("sTiles"), btns=$("sBtns");
+    step.picked.forEach((pIdx,pos)=>{
+      const item=step.shuffled[pIdx];
+      const b=document.createElement("button"); b.className="tile in-tray"; b.textContent=item.t;
+      b.onclick=()=>{if(step.checked) return; sfx.tap(); step.picked.splice(pos,1); renderAll();};
+      tray.append(b);
+    });
+    step.shuffled.forEach((item,sIdx)=>{
+      const b=document.createElement("button");
+      const used=step.picked.includes(sIdx);
+      b.className="tile"+(used?" used":"");
+      b.textContent=item.t;
+      b.onclick=()=>{if(step.checked||used) return; sfx.tap(); step.picked.push(sIdx); renderAll();};
+      tiles.append(b);
+    });
+
+    if(!step.checked){
+      const chk=document.createElement("button"); chk.className="btn start-btn"; chk.textContent="檢查答案";
+      chk.disabled = step.picked.length !== s.tiles.length;
+      chk.onclick=()=>{
+        const built=step.picked.map(i=>step.shuffled[i].t).join(" ");
+        const expected=s.tiles.join(" ");
+        if(!step.requeued) sp.firstTotal++;
+        if(built===expected){
+          step.checked="ok";
+          if(!step.requeued) sp.firstCorrect++;
+          sp.doneCount++; sp.combo++; sp.maxCombo=Math.max(sp.maxCombo,sp.combo);
+          addXp(10); sp.earnedXp+=10;
+          sfx.ok(); speak(s.say);
+          qbox.classList.add("pulse-ok");
+        } else {
+          step.checked="no";
+          sp.combo=0;
+          sfx.no();
+          qbox.classList.add("shake");
+          requeueStep({
+            type:"sentence",
+            data:s,
+            shuffled:s.tiles.map((t,idx)=>({t,idx})).sort(()=>Math.random()-.5),
+            picked:[],
+            checked:null
+          });
+        }
+        renderAll();
+      };
+      btns.append(chk);
+    } else {
+      $("sFb").innerHTML = step.checked==="ok"
+        ? `✓ 啱晒！<b style="font-family:var(--jp)">${s.tiles.join(" ")}</b> ${sayBtn(s.say)}<br>💡 ${s.note}`
+        : `✗ 順序差少少，正解：<b style="font-family:var(--jp)">${s.tiles.join(" ")}</b> ${sayBtn(s.say)}<br>💡 ${s.note}（陣間會再出多次！）`;
+      if(step.checked==="no") qbox.classList.add("shake");
+      const nx=document.createElement("button"); nx.className="btn plain"; nx.textContent="繼續"; nx.onclick=advance;
+      btns.append(nx);
+      bindSay(qbox);
+    }
+  }
+
+  /* Type 3: Grammar / Conjugation Fill-in */
+  else if(step.type==="fill"){
+    const f=step.data;
+    qbox.innerHTML+=`
+      <div class="sp-type">助詞／變位填空 · ${LESSON_LABEL[f.lesson]||f.lesson}</div>
+      <div class="q" style="font-size:20px">${f.q}</div>
+      <div class="opts" id="fOpts"></div>
+      <div class="fb" id="fFb"></div>`;
+    box.append(qbox); v.append(box);
+    const o=$("fOpts");
+    step.opts.forEach((op,idx)=>{
+      const b=document.createElement("button"); b.className="opt"; b.textContent=op.t;
+      if(step.picked!==null){
+        if(op.ok) b.classList.add("right");
+        else if(idx===step.picked) b.classList.add("wrong");
+      }
+      b.onclick=()=>{
+        if(step.picked!==null) return;
+        step.picked=idx;
+        if(!step.requeued) sp.firstTotal++;
+        if(op.ok){
+          if(!step.requeued) sp.firstCorrect++;
+          sp.doneCount++; sp.combo++; sp.maxCombo=Math.max(sp.maxCombo,sp.combo);
+          addXp(10); sp.earnedXp+=10;
+          sfx.ok(); speak(f.say);
+        } else {
+          sp.combo=0; sfx.no();
+          requeueStep({
+            type:"fill",
+            data:f,
+            opts:f.opts.map((t,i)=>({t,ok:i===f.ans})).sort(()=>Math.random()-.5),
+            picked:null
+          });
+        }
+        renderAll();
+      };
+      o.append(b);
+    });
+    if(step.picked!==null){
+      const wasOk=step.opts[step.picked].ok;
+      if(!wasOk) qbox.classList.add("shake"); else qbox.classList.add("pulse-ok");
+      $("fFb").innerHTML=`${wasOk?"✓ 啱！":"✗ 答案係"} <b style="font-family:var(--jp)">${f.opts[f.ans]}</b> ${sayBtn(f.say)}<br>💡 ${f.note}${wasOk?"":"（陣間會重做）"}`;
+      const nx=document.createElement("div"); nx.className="btns";
+      const b=document.createElement("button"); b.className="btn plain"; b.textContent="繼續"; b.onclick=advance;
+      nx.append(b); qbox.append(nx);
+      bindSay(qbox);
+    }
+  }
+
+  /* Type 4: Audio Sprint */
+  else if(step.type==="audio"){
+    qbox.innerHTML+=`
+      <div class="sp-type">聽力辨識 · 聽完揀啱嘅廣東話意思</div>
+      <div class="q" style="display:flex;align-items:center;justify-content:center;gap:12px">
+        ${sayBtn(step.w.kana,"xl")}
+        <button class="chip" data-say="${step.w.kana.replace(/"/g,"&quot;")}" data-slow="1">🐢 慢速再聽</button>
+      </div>
+      <div class="opts" id="aOpts"></div>
+      <div class="fb" id="aFb"></div>`;
+    box.append(qbox); v.append(box);
+    if(!step.autoPlayed){
+      step.autoPlayed=true;
+      speak(step.w.kana);
+    }
+    const o=$("aOpts");
+    step.opts.forEach((w,idx)=>{
+      const b=document.createElement("button"); b.className="opt zh"; b.textContent=w.mean;
+      if(step.picked!==null){
+        if(w===step.w) b.classList.add("right");
+        else if(idx===step.picked) b.classList.add("wrong");
+      }
+      b.onclick=()=>{
+        if(step.picked!==null) return;
+        step.picked=idx;
+        if(!step.requeued) sp.firstTotal++;
+        const ok=(w===step.w);
+        srsAnswer(step.w.id,ok);
+        if(ok){
+          if(!step.requeued) sp.firstCorrect++;
+          sp.doneCount++; sp.combo++; sp.maxCombo=Math.max(sp.maxCombo,sp.combo);
+          incQuest("listen");
+          addXp(10); sp.earnedXp+=10;
+          sfx.ok();
+        } else {
+          sp.combo=0; sfx.no();
+          requeueStep({
+            type:"audio",
+            w:step.w,
+            opts:[...step.opts].sort(()=>Math.random()-.5),
+            picked:null,
+            autoPlayed:false
+          });
+        }
+        renderAll();
+      };
+      o.append(b);
+    });
+    if(step.picked!==null){
+      const wasOk=(step.opts[step.picked]===step.w);
+      if(!wasOk) qbox.classList.add("shake"); else qbox.classList.add("pulse-ok");
+      $("aFb").innerHTML=`${wasOk?"✓ 聽得好準！":"✗ 剛才係"} <b style="font-family:var(--jp)">${step.w.kana}${step.w.kanji?`（${step.w.kanji}）`:""}</b>＝${step.w.mean} ${sayBtn(step.w.kana)}${step.w.hook?"<br>💡 "+step.w.hook:""}${wasOk?"":"（陣間會重做）"}`;
+      const nx=document.createElement("div"); nx.className="btns";
+      const b=document.createElement("button"); b.className="btn plain"; b.textContent="繼續"; b.onclick=advance;
+      nx.append(b); qbox.append(nx);
+    }
+    bindSay(qbox);
+  }
+
+  $("spExit").onclick=()=>{sp=null;renderAll();};
+}
+
 function renderList(list){
   const v=$("view");v.innerHTML="";
   if(!list.length){v.innerHTML=`<p class="empty">冇字符合篩選。試吓揀「全部」或者清空搜尋。</p>`;return;}
@@ -1922,37 +3108,101 @@ function renderList(list){
   });
 }
 
-/* ---------- FLASHCARDS ---------- */
+/* ---------- 3D FLIP FLASHCARDS + SRS DUE QUEUE ---------- */
 let deck=[],di=0,shown=false,dir="zh";
-function newDeck(list){deck=[...list].sort(()=>Math.random()-.5);di=0;shown=false;}
+function newDeck(list){
+  if(st.cardDueOnly){
+    deck=getDueWords(list);
+  } else {
+    // Prioritize due + weak words near the front while keeping variety
+    const due=getDueWords(list);
+    const dueSet=new Set(due.map(w=>w.id));
+    const rest=list.filter(w=>!dueSet.has(w.id)).sort(()=>Math.random()-.5);
+    deck=[...due,...rest];
+  }
+  di=0;shown=false;
+}
 function renderCards(list){
   const v=$("view");v.innerHTML="";
-  if(!deck.length||deck.some(w=>!list.includes(w))) newDeck(list);
-  if(!list.length){v.innerHTML=`<p class="empty">冇字可以溫。改吓上面嘅篩選。</p>`;return;}
+  const dueInFilter=getDueWords(list);
+  const srcList=st.cardDueOnly?dueInFilter:list;
+
   const box=document.createElement("div");box.className="fc";
+  const topBar=document.createElement("div");topBar.className="prog";
+  topBar.innerHTML=`
+    <button class="chip ${st.cardDueOnly?"shu":""}" id="dueOnlyBtn" aria-pressed="${st.cardDueOnly}">📅 今日到期複習 (${dueInFilter.length})</button>
+    <button class="chip" id="dirBtn" aria-pressed="true">${dir==="zh"?"中 → 日":"日 → 中"}</button>`;
+  box.append(topBar);
+
+  if(!srcList.length){
+    const emp=document.createElement("p");emp.className="empty";
+    emp.textContent=st.cardDueOnly?"今日到期複習已經清晒！撳返上面「今日到期複習」就可以溫全部字。":"冇字可以溫。改吓上面嘅篩選。";
+    box.append(emp);v.append(box);
+    $("dueOnlyBtn").onclick=()=>{st.cardDueOnly=!st.cardDueOnly;deck=[];renderAll();};
+    $("dirBtn").onclick=()=>{dir=dir==="zh"?"jp":"zh";shown=false;renderAll();};
+    return;
+  }
+
+  if(!deck.length||deck.some(w=>!srcList.includes(w))) newDeck(list);
   if(di>=deck.length){
-    box.innerHTML=`<div class="card"><div class="big">完了</div><div>呢副字卡溫完喇！</div><div class="sub">已記熟 ${list.filter(w=>known.has(w.id)).length} / ${list.length}</div></div>`;
+    box.innerHTML+=`<div class="card"><div class="big">完了</div><div>呢副字卡溫完喇！</div><div class="sub">已記熟 ${srcList.filter(w=>known.has(w.id)).length} / ${srcList.length}</div></div>`;
     const b=document.createElement("div");b.className="btns";
     const again=document.createElement("button");again.className="btn plain";again.textContent="再嚟一次";again.onclick=()=>{newDeck(list);renderAll();};
-    b.append(again);box.append(b);v.append(box);return;
+    b.append(again);box.append(b);v.append(box);
+    $("dueOnlyBtn").onclick=()=>{st.cardDueOnly=!st.cardDueOnly;deck=[];renderAll();};
+    $("dirBtn").onclick=()=>{dir=dir==="zh"?"jp":"zh";shown=false;renderAll();};
+    return;
   }
+
   const w=deck[di];
+  const progTxt=document.createElement("div");progTxt.className="prog";
+  const srsRec=srs[w.id];
+  const srsTag=srsRec?` · 下次複習間隔 ${SRS_DAYS[srsRec.stage]} 日`:"";
+  progTxt.textContent=`第 ${di+1} / ${deck.length} 張${srsTag}`;
+  box.append(progTxt);
+
   const jpFace=`<div class="big">${w.kana} ${sayBtn(w.kana,"lg")}</div>${w.kanji?`<div class="sub" style="font-family:var(--jp-serif);font-size:18px">${w.kanji}</div>`:""}`;
-  const front= dir==="zh" ? `<div class="big" style="font-size:32px">${w.mean}</div><div class="sub">${POS[w.pos]}・${LESSON_LABEL[w.lesson]}</div>` : jpFace;
-  const back = dir==="zh" ? `${jpFace}<div class="sub">${w.ro}</div>`
-                          : `<div style="font-family:var(--jp-serif);font-size:24px;font-weight:700">${w.mean}</div><div class="sub">${w.ro}・${POS[w.pos]}</div>`;
-  box.innerHTML=`<div class="prog">第 ${di+1} / ${deck.length} 張 · 方向：<button class="chip" id="dirBtn" aria-pressed="true">${dir==="zh"?"中 → 日":"日 → 中"}</button></div>
-  <div class="card" id="card" tabindex="0" role="button" aria-label="翻牌">${front}${shown?`<hr style="width:55%;border:none;border-top:1px dashed var(--line)"><div class="ans">${back}<div class="hooks">${hooksHtml(w)}</div></div>`:`<div class="hint">撳一下張卡睇答案</div>`}</div>`;
-  const b=document.createElement("div");b.className="btns";
-  if(shown){
-    const no=document.createElement("button");no.className="btn no";no.textContent="✗ 唔記得";no.onclick=()=>{known.delete(w.id);store.set("jv-known",[...known]);deck.push(w);di++;shown=false;renderAll();};
-    const yes=document.createElement("button");yes.className="btn yes";yes.textContent="✓ 記得";yes.onclick=()=>{known.add(w.id);store.set("jv-known",[...known]);di++;shown=false;renderAll();};
-    b.append(no,yes);
-  }
-  box.append(b);v.append(box);
-  const flip=()=>{shown=!shown;if(shown&&dir==="zh") speak(w.kana);renderAll();};
+  const frontHtml = dir==="zh"
+    ? `<div class="big" style="font-size:32px">${w.mean}</div><div class="sub">${POS[w.pos]}・${LESSON_LABEL[w.lesson]}</div><div class="hint">撳一下張卡翻面</div>`
+    : `${jpFace}<div class="hint">撳一下張卡翻面</div>`;
+  const backHtml = dir==="zh"
+    ? `${jpFace}<div class="sub ro">${w.ro}</div><hr style="width:55%;border:none;border-top:1px dashed var(--line)"><div class="hooks">${hooksHtml(w)}</div>`
+    : `<div style="font-family:var(--jp-serif);font-size:26px;font-weight:700">${w.mean}</div><div class="sub"><span class="ro">${w.ro}・</span>${POS[w.pos]}・${LESSON_LABEL[w.lesson]}</div><hr style="width:55%;border:none;border-top:1px dashed var(--line)"><div class="hooks">${hooksHtml(w)}</div>`;
+
+  const stage=document.createElement("div"); stage.className="fc-stage";
+  stage.innerHTML=`
+    <div class="fc-inner ${shown?"flipped":""}" id="card" tabindex="0" role="button" aria-label="翻牌">
+      <div class="fc-face fc-front">${frontHtml}</div>
+      <div class="fc-face fc-back">${backHtml}</div>
+    </div>`;
+  box.append(stage);
+
+  const b=document.createElement("div"); b.className="btns"; b.id="fcActs";
+  b.style.visibility = shown ? "visible" : "hidden";
+  const no=document.createElement("button"); no.className="btn no"; no.textContent="✗ 唔記得（今日再溫）";
+  no.onclick=()=>{
+    sfx.no(); known.delete(w.id); store.set("jv-known",[...known]);
+    srsAnswer(w.id,false); deck.push(w); di++; shown=false; renderAll();
+  };
+  const yes=document.createElement("button"); yes.className="btn yes"; yes.textContent="✓ 記得（+5 XP）";
+  yes.onclick=()=>{
+    sfx.ok(); known.add(w.id); store.set("jv-known",[...known]);
+    srsAnswer(w.id,true); addXp(5); di++; shown=false; renderAll();
+  };
+  b.append(no,yes);
+  box.append(b);
+  v.append(box);
+
+  const flip=()=>{
+    shown=!shown;
+    sfx.tap();
+    $("card").classList.toggle("flipped",shown);
+    $("fcActs").style.visibility = shown ? "visible" : "hidden";
+    if(shown&&dir==="zh") speak(w.kana);
+  };
   $("card").onclick=flip;
   $("card").onkeydown=e=>{if(e.target===$("card")&&(e.key===" "||e.key==="Enter")){e.preventDefault();flip();}};
+  $("dueOnlyBtn").onclick=e=>{e.stopPropagation();st.cardDueOnly=!st.cardDueOnly;deck=[];renderAll();};
   $("dirBtn").onclick=e=>{e.stopPropagation();dir=dir==="zh"?"jp":"zh";shown=false;renderAll();};
   bindSay(box);
 }
@@ -1982,7 +3232,6 @@ function renderQuiz(list){
   const weakCount=list.filter(isWeak).length;
   const box=document.createElement("div");box.className="qz";
 
-  /* Quiz Setup Bar */
   const setup=document.createElement("div");setup.className="qsetup";
   setup.innerHTML=`
     <div class="row"><label class="lbl">題數</label><div class="row" id="qScopeRow"></div></div>
@@ -1991,7 +3240,7 @@ function renderQuiz(list){
 
   const sr=setup.querySelector("#qScopeRow");
   [
-    ["10",`10 題快測`],
+    ["10","10 題快測"],
     ["all",`全部 (${list.length} 題)`],
     ["weak",`只測弱點字 (${weakCount} 題)`]
   ].forEach(([k,lbl])=>{
@@ -2075,14 +3324,23 @@ function renderQuiz(list){
     b.onclick=()=>{
       if(qz.picked) return;
       qz.picked=w;
-      if(w===it.w){qz.score++;} else {qz.wrong.push(it.w);}
+      const ok=(w===it.w);
+      srsAnswer(it.w.id,ok);
+      if(ok){
+        qz.score++; addXp(5); sfx.ok();
+        if(qmode==="listen") incQuest("listen");
+      } else {
+        qz.wrong.push(it.w); sfx.no();
+      }
       speak(it.w.kana);
       renderAll();
     };
     o.append(b);
   });
   if(qz.picked){
-    $("fb").innerHTML=`${qz.picked===it.w?"✓ 啱！":"✗ 答案係"} <b style="font-family:var(--jp)">${it.w.kana}${it.w.kanji?`（${it.w.kanji}）`:""}</b>＝${it.w.mean} ${sayBtn(it.w.kana)}${it.w.hook?"<br>💡 "+it.w.hook:""}${it.w.ff?"<br>🎭 "+it.w.ff:""}`;
+    const wasOk=(qz.picked===it.w);
+    qbox.classList.add(wasOk?"pulse-ok":"shake");
+    $("fb").innerHTML=`${wasOk?"✓ 啱！":"✗ 答案係"} <b style="font-family:var(--jp)">${it.w.kana}${it.w.kanji?`（${it.w.kanji}）`:""}</b>＝${it.w.mean} ${sayBtn(it.w.kana)}${it.w.hook?"<br>💡 "+it.w.hook:""}${it.w.ff?"<br>🎭 "+it.w.ff:""}`;
     const nx=document.createElement("div");nx.className="btns";
     const b=document.createElement("button");b.className="btn plain";b.textContent=qz.i+1>=qz.items.length?"睇成績":"下一題";b.onclick=()=>{qz.i++;qz.picked=null;renderAll();};
     nx.append(b);qbox.append(nx);
@@ -2090,22 +3348,35 @@ function renderQuiz(list){
   bindSay(box);
 }
 
-/* ---------- GRAMMAR & READING HUB ---------- */
+/* ---------- GRAMMAR, READING & CONJUGATION DRILL HUB ---------- */
+let conjCur=null, conjScore=0, conjTotal=0, conjCombo=0;
+function nextConjItem(){
+  const verbPool=WORDS.filter(w=>w.te);
+  const pickVerb=()=>makeVerbTeDrill(verbPool[Math.floor(Math.random()*verbPool.length)]);
+  const pickAdj=()=>ADJ_DRILL[Math.floor(Math.random()*ADJ_DRILL.length)];
+  let raw;
+  if(st.conjMode==="te") raw=pickVerb();
+  else if(st.conjMode==="adj") raw=pickAdj();
+  else raw = Math.random()<0.55 ? pickVerb() : pickAdj();
+  const opts=[{t:raw.ans,ok:true},...raw.d.map(t=>({t,ok:false}))].sort(()=>Math.random()-.5);
+  conjCur={...raw,opts,picked:null};
+}
+
 function renderGrammarHub(){
   const v=$("view");v.innerHTML="";
   const wrap=document.createElement("div");
   if(!st.furi) wrap.classList.add("hide-furi");
 
-  /* Top Control Bar */
   const bar=document.createElement("div");bar.className="g-bar";
   bar.innerHTML=`
     <div class="subtabs">
-      <div class="seg" role="group" aria-label="文法或閱讀">
+      <div class="seg" role="group" aria-label="文法、閱讀或變位特訓">
         <button id="gSubPat" aria-pressed="${st.gsub==="patterns"}">文法句型（${GRAMMAR_DATA.length}）</button>
         <button id="gSubSto" aria-pressed="${st.gsub==="stories"}">情境短文（${STORIES_DATA.length}）</button>
+        <button id="gSubConj" aria-pressed="${st.gsub==="conj"}">⚡ 變位特訓</button>
       </div>
       <div class="row">
-        <button class="chip" id="gFuri" aria-pressed="${st.furi}">振假名：${st.furi?"顯示":"隱藏"}</button>
+        ${st.gsub!=="conj"?`<button class="chip" id="gFuri" aria-pressed="${st.furi}">振假名：${st.furi?"顯示":"隱藏"}</button>`:""}
         ${st.gsub==="stories"?`<button class="chip" id="gStoZh" aria-pressed="${st.storyZh}">翻譯：${st.storyZh?"顯示":"隱藏"}</button>`:""}
         <button class="chip" id="gSlow" aria-pressed="${st.slow}">🐢 慢速</button>
       </div>
@@ -2117,6 +3388,10 @@ function renderGrammarHub(){
     const searchRow=document.createElement("div");searchRow.className="row";
     searchRow.innerHTML=`<input type="search" id="gSearch" value="${st.gq.replace(/"/g,"&quot;")}" placeholder="搜尋文法句型、中文意思或日文關鍵字…（例：ています、邀請、形容詞）">`;
     bar.append(filterRow,searchRow);
+  } else if(st.gsub==="conj"){
+    const modeRow=document.createElement("div");modeRow.className="row";
+    modeRow.innerHTML=`<label class="lbl">範圍</label><div class="row" id="cModes"></div>`;
+    bar.append(modeRow);
   }
 
   wrap.append(bar);
@@ -2124,7 +3399,8 @@ function renderGrammarHub(){
 
   $("gSubPat").onclick=()=>{st.gsub="patterns";renderGrammarHub();};
   $("gSubSto").onclick=()=>{st.gsub="stories";renderGrammarHub();};
-  $("gFuri").onclick=()=>{st.furi=!st.furi;renderGrammarHub();};
+  $("gSubConj").onclick=()=>{st.gsub="conj";if(!conjCur) nextConjItem();renderGrammarHub();};
+  if($("gFuri")) $("gFuri").onclick=()=>{st.furi=!st.furi;renderGrammarHub();};
   if($("gStoZh")) $("gStoZh").onclick=()=>{st.storyZh=!st.storyZh;renderGrammarHub();};
   $("gSlow").onclick=()=>{st.slow=!st.slow;renderGrammarHub();};
 
@@ -2138,7 +3414,7 @@ function renderGrammarHub(){
     const listEl=document.createElement("div");listEl.className="g-list";
     wrap.append(listEl);
     renderGrammarList(listEl);
-  } else {
+  } else if(st.gsub==="stories"){
     const slist=document.createElement("div");slist.className="g-list";
     if(!st.storyZh) slist.classList.add("hide-zh");
     STORIES_DATA.forEach(s=>{
@@ -2182,6 +3458,61 @@ function renderGrammarHub(){
       slist.append(card);
     });
     wrap.append(slist);
+  } else {
+    /* Quick Conjugation Drill */
+    const cm=$("cModes");
+    [["all","全部混合"],["te","動詞 て形"],["adj","い／な 形容詞（過去・否定）"]].forEach(([k,lbl])=>{
+      cm.append(chip(lbl, st.conjMode===k, ()=>{st.conjMode=k;nextConjItem();renderGrammarHub();}));
+    });
+    if(!conjCur) nextConjItem();
+    const cbox=document.createElement("div"); cbox.className="conj-box";
+    const prog=document.createElement("div"); prog.className="prog";
+    prog.innerHTML=`已答 ${conjTotal} 題 · 答啱 ${conjScore} 題${conjCombo>=2?` · <span class="combo-badge">🔥 ${conjCombo} 連擊</span>`:""}`;
+    cbox.append(prog);
+
+    const qbox=document.createElement("div"); qbox.className="qbox";
+    qbox.innerHTML=`
+      <div class="sp-type">變位目標：${conjCur.target}</div>
+      <div class="q" style="font-size:23px">${conjCur.base}</div>
+      <div class="opts" id="cOpts"></div>
+      <div class="fb" id="cFb"></div>`;
+    cbox.append(qbox);
+    wrap.append(cbox);
+
+    const o=$("cOpts");
+    conjCur.opts.forEach((op,idx)=>{
+      const b=document.createElement("button"); b.className="opt"; b.textContent=op.t;
+      if(conjCur.picked!==null){
+        if(op.ok) b.classList.add("right");
+        else if(idx===conjCur.picked) b.classList.add("wrong");
+      }
+      b.onclick=()=>{
+        if(conjCur.picked!==null) return;
+        conjCur.picked=idx; conjTotal++;
+        if(op.ok){
+          conjScore++; conjCombo++;
+          if(conjCur.wordId) srsAnswer(conjCur.wordId,true);
+          addXp(5); sfx.ok();
+        } else {
+          conjCombo=0;
+          if(conjCur.wordId) srsAnswer(conjCur.wordId,false);
+          sfx.no();
+        }
+        speak(conjCur.say);
+        renderGrammarHub();
+      };
+      o.append(b);
+    });
+    if(conjCur.picked!==null){
+      const wasOk=conjCur.opts[conjCur.picked].ok;
+      qbox.classList.add(wasOk?"pulse-ok":"shake");
+      $("cFb").innerHTML=`${wasOk?"✓ 變位啱晒！":"✗ 正解係"} <b style="font-family:var(--jp)">${conjCur.ans}</b> ${sayBtn(conjCur.say)}<div class="conj-rule" style="margin-top:8px">${conjCur.rule}</div>`;
+      const nx=document.createElement("div"); nx.className="btns";
+      const b=document.createElement("button"); b.className="btn plain"; b.textContent="下一題 →";
+      b.onclick=()=>{nextConjItem();renderGrammarHub();};
+      nx.append(b); qbox.append(nx);
+      bindSay(qbox);
+    }
   }
 }
 
@@ -2222,24 +3553,54 @@ function renderGrammarList(container){
   });
 }
 
-/* ---------- MAIN RENDER ---------- */
+/* ---------- MAIN RENDER & TAB SWITCHING ---------- */
+function switchTab(t){
+  st.tab=t;
+  const map={daily:"t-daily",list:"t-list",card:"t-card",quiz:"t-quiz",gram:"t-gram"};
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.id===map[t]));
+  resetRun();
+  renderAll();
+}
+
 function renderAll(){
   renderControls();
   const list=filtered();
+  const dueN=getDueWords(WORDS).length;
   $("count").textContent=`顯示 ${list.length} 個字`;
   $("sTotal").textContent=WORDS.length;
   $("sKnown").textContent=WORDS.filter(w=>known.has(w.id)).length;
   $("sWeak").textContent=WORDS.filter(isWeak).length;
-  if(st.tab==="list") renderList(list);
+  [$("bDailyDue"),$("bCardDue")].forEach(b=>{
+    if(!b) return;
+    b.textContent=dueN;
+    b.hidden=(dueN===0);
+  });
+  if(st.tab==="daily") renderDaily();
+  else if(st.tab==="list") renderList(list);
   else if(st.tab==="card") renderCards(list);
   else if(st.tab==="quiz") renderQuiz(list);
   else renderGrammarHub();
 }
 
-/* ---------- 備份／還原 ---------- */
-function backupCode(){return JSON.stringify({app:"jv",v:2,date:new Date().toISOString().slice(0,10),known:[...known],weak:[...uweak]});}
+/* ---------- 備份／還原（v3，100% 兼容舊版 v2） ---------- */
+function backupCode(){
+  syncDailyRollover();
+  return JSON.stringify({
+    app:"jv",
+    v:3,
+    date:todayISO(),
+    known:[...known],
+    weak:[...uweak],
+    streak,
+    xp,
+    dailyDate:todayISO(),
+    quests,
+    srs
+  });
+}
 function openBackup(){
-  $("bkOut").value=backupCode();$("bkIn").value="";$("bkMsg").textContent=`而家有 ${known.size} 個已記熟、${uweak.size} 個自己標記弱點。`;
+  $("bkOut").value=backupCode();$("bkIn").value="";
+  $("bkMsg").textContent=`而家有 ${known.size} 個記熟、${uweak.size} 個自標弱點、連續 ${streak.count||0} 日、累計 ${xp.total||0} XP。`;
   $("bkReplace").textContent="取代還原";$("bkReplace").dataset.arm="";
   $("bk").hidden=false;
   setTimeout(()=>{const t=$("bkOut");t.focus();t.select();},50);
@@ -2247,14 +3608,60 @@ function openBackup(){
 function parseBackup(){
   let d;try{d=JSON.parse($("bkIn").value.trim());}catch(e){$("bkMsg").textContent="✗ 讀唔到：請貼返成段備份碼（由 { 開始，到 } 結束）。";return null;}
   if(!d||d.app!=="jv"||!Array.isArray(d.known)){$("bkMsg").textContent="✗ 呢段唔係單字庫嘅備份碼。";return null;}
-  return {known:migrate(d.known),weak:migrate(d.weak||[])};
+  const cleanSrs={};
+  if(d.srs && typeof d.srs==="object" && !Array.isArray(d.srs)){
+    Object.entries(d.srs).forEach(([k,v])=>{
+      const id=VALID.has(k)?k:String(k).replace(/:\d+$/,"");
+      if(VALID.has(id) && v && typeof v==="object" && typeof v.next==="string") cleanSrs[id]=v;
+    });
+  }
+  return {
+    known:migrate(d.known),
+    weak:migrate(d.weak||[]),
+    streak:(d.streak && typeof d.streak==="object")?d.streak:null,
+    xp:(d.xp && typeof d.xp==="object")?d.xp:null,
+    quests:(d.quests && typeof d.quests==="object")?d.quests:null,
+    srs:cleanSrs
+  };
 }
 function applyBackup(d,replace){
-  if(replace){known=new Set(d.known);uweak=new Set(d.weak);}
-  else{d.known.forEach(x=>known.add(x));d.weak.forEach(x=>uweak.add(x));}
-  store.set("jv-known",[...known]);store.set("jv-weak",[...uweak]);
+  if(replace){
+    known=new Set(d.known); uweak=new Set(d.weak);
+    if(d.streak) streak=d.streak;
+    if(d.xp) xp=d.xp;
+    if(d.quests) quests=d.quests;
+    if(Object.keys(d.srs).length || d.streak) srs=d.srs;
+  } else {
+    d.known.forEach(x=>known.add(x));
+    d.weak.forEach(x=>uweak.add(x));
+    if(d.streak){
+      const days=[...new Set([...(streak.days||[]),...(d.streak.days||[])])].sort().slice(-60);
+      streak={
+        count:Math.max(streak.count||0,d.streak.count||0),
+        lastDone:(d.streak.lastDone||"")>(streak.lastDone||"")?d.streak.lastDone:streak.lastDone,
+        days
+      };
+    }
+    if(d.xp){
+      xp={
+        date:todayISO(),
+        today:Math.max(xp.today||0, d.xp.date===todayISO()?(d.xp.today||0):0),
+        total:Math.max(xp.total||0, d.xp.total||0)
+      };
+    }
+    Object.entries(d.srs).forEach(([id,rec])=>{
+      if(!srs[id] || (rec.last||"")>(srs[id].last||"")) srs[id]=rec;
+    });
+  }
+  store.set("jv-known",[...known]);
+  store.set("jv-weak",[...uweak]);
+  store.set("jv-streak",streak);
+  store.set("jv-xp",xp);
+  store.set("jv-quests",quests);
+  store.set("jv-srs",srs);
+  syncDailyRollover();
   $("bkOut").value=backupCode();
-  $("bkMsg").textContent=`✓ 還原咗：已記熟 ${known.size} 個、自己標記弱點 ${uweak.size} 個。`;
+  $("bkMsg").textContent=`✓ 還原咗：記熟 ${known.size} 個、弱點 ${uweak.size} 個、連續 ${streak.count||0} 日、SRS ${Object.keys(srs).length} 字。`;
   renderAll();
 }
 $("bkOpen").onclick=openBackup;
@@ -2274,14 +3681,11 @@ $("bkReplace").onclick=()=>{
   const d=parseBackup();if(d) applyBackup(d,true);b.dataset.arm="";b.textContent="取代還原";
 };
 
-[["t-list","list"],["t-card","card"],["t-quiz","quiz"],["t-gram","gram"]].forEach(([id,t])=>$(id).onclick=()=>{
-  st.tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.id===id));
-  resetRun();
-  renderAll();
-});
+[["t-daily","daily"],["t-list","list"],["t-card","card"],["t-quiz","quiz"],["t-gram","gram"]].forEach(([id,t])=>$(id).onclick=()=>switchTab(t));
 $("q").oninput=e=>{st.q=e.target.value;resetRun();renderAll();};
 $("fWeak").onclick=()=>{st.weak=!st.weak;resetRun();renderAll();};
 $("fUnknown").onclick=()=>{st.unknown=!st.unknown;resetRun();renderAll();};
+$("fNoRo").onclick=()=>{st.noRo=!st.noRo;applyNoRo();};
 $("fFF").onclick=()=>{st.ff=!st.ff;resetRun();renderAll();};
 $("fBridge").onclick=()=>{st.bridge=!st.bridge;resetRun();renderAll();};
 $("fSlow").onclick=()=>{st.slow=!st.slow;renderControls();};
