@@ -1032,6 +1032,209 @@ ruby rt{font-family:var(--jp);font-size:10.5px;color:var(--muted);font-weight:40
 .conj-box{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 .conj-rule{font-size:12.5px;color:var(--indigo-deep);background:var(--indigo-soft);padding:6px 10px;border-radius:7px;text-align:center}
 
+/* Tadoku Immersion Reader & Sentence-Ending Scanner */
+.tok{
+  border-bottom:1.5px dotted var(--indigo);
+  cursor:pointer;
+  border-radius:3px;
+  padding:0 1px;
+  transition:background .12s;
+}
+.tok:hover,.tok:focus-visible,.tok.active{background:var(--indigo-soft);outline:none}
+.tok-pop{
+  position:fixed;
+  z-index:40;
+  width:min(320px,calc(100vw - 24px));
+  background:var(--card);
+  border:1.5px solid var(--indigo);
+  border-radius:12px;
+  padding:13px 14px;
+  box-shadow:0 10px 30px rgba(20,24,22,.18);
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.tok-pop[hidden]{display:none}
+.tok-pop-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.tok-pop-jp{font-family:var(--jp-serif);font-size:18px;font-weight:700;line-height:1.3}
+.tok-pop-read{font-size:12.5px;color:var(--indigo-deep);font-family:var(--jp)}
+.tok-pop-mean{font-size:13.5px;color:var(--ink);line-height:1.5}
+.tok-pop-close{
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--muted);
+  border-radius:6px;
+  width:28px;
+  height:28px;
+  cursor:pointer;
+  flex-shrink:0;
+}
+.tok-pop-srs{
+  width:100%;
+  border:1px dashed var(--indigo);
+  background:var(--indigo-soft);
+  color:var(--indigo-deep);
+  border-radius:8px;
+  padding:8px 10px;
+  font:inherit;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+  min-height:38px;
+}
+.tok-pop-srs.added{
+  border-style:solid;
+  border-color:var(--shu);
+  background:var(--shu-soft);
+  color:var(--shu);
+}
+.sline.speaking{
+  border-color:var(--indigo);
+  background:var(--indigo-soft);
+  box-shadow:0 0 0 2px var(--indigo-soft);
+}
+.end-scan-on .end-hl{
+  background:var(--indigo-soft);
+  border-bottom:2px solid var(--indigo);
+  border-radius:4px;
+  padding:1px 4px;
+  font-weight:700;
+}
+.end-scan-on .end-hl.neg{
+  background:var(--shu-soft);
+  border-bottom-color:var(--shu);
+  color:var(--shu);
+}
+
+/* Katakana Reflex */
+.kata-wrap{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.kata-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+.kata-timer{
+  font-family:var(--jp);
+  font-weight:700;
+  font-size:16px;
+  color:var(--indigo-deep);
+  background:var(--indigo-soft);
+  border:1px solid var(--indigo);
+  border-radius:999px;
+  padding:4px 12px;
+}
+.kata-timer.urgent{color:var(--shu);background:var(--shu-soft);border-color:var(--shu)}
+.kata-big{
+  font-family:var(--jp);
+  font-size:36px;
+  font-weight:700;
+  letter-spacing:.04em;
+  text-align:center;
+  line-height:1.25;
+}
+
+/* Phonetic Kanji Groups */
+.phon-drawer{margin-bottom:14px}
+.phon-drawer summary{
+  cursor:pointer;
+  font-family:var(--jp-serif);
+  font-size:16.5px;
+  font-weight:700;
+  color:var(--indigo-deep);
+  list-style:none;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  user-select:none;
+}
+.phon-drawer summary::-webkit-details-marker{display:none}
+.phon-drawer[open] summary .chev{transform:rotate(180deg)}
+.phon-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+  gap:10px;
+  margin-top:12px;
+}
+.phon-card{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:11px 12px;
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+.phon-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.phon-rad{
+  font-family:var(--jp-serif);
+  font-size:15px;
+  font-weight:700;
+  background:var(--indigo-soft);
+  color:var(--indigo-deep);
+  padding:2px 9px;
+  border-radius:999px;
+}
+.phon-canto{font-size:12px;color:var(--muted)}
+.phon-chars{display:flex;flex-wrap:wrap;gap:6px}
+.phon-char{
+  border:1px solid var(--line-strong);
+  background:var(--card);
+  color:var(--ink);
+  border-radius:7px;
+  padding:4px 8px;
+  font-size:12.5px;
+  font-family:var(--jp);
+  cursor:pointer;
+  text-align:left;
+}
+.phon-char:hover{border-color:var(--indigo);background:var(--indigo-soft)}
+.phon-char b{font-family:var(--jp-serif);font-size:14.5px;margin-right:3px}
+
+/* Daily 3-Line Diary */
+.diary-wrap{max-width:660px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.diary-prompts{
+  background:var(--paper);
+  border-left:3px solid var(--indigo);
+  border-radius:8px;
+  padding:10px 12px;
+  font-size:13.5px;
+  line-height:1.65;
+}
+.diary-prompts ul{margin:4px 0 0;padding-left:18px}
+.diary-ta{
+  width:100%;
+  min-height:150px;
+  font-family:var(--jp-serif);
+  font-size:16px;
+  line-height:1.9;
+  background:var(--paper);
+  color:var(--ink);
+  border:1px solid var(--line-strong);
+  border-radius:10px;
+  padding:12px 14px;
+  resize:vertical;
+}
+.diary-chips{display:flex;flex-wrap:wrap;gap:6px}
+.diary-entry{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:11px 13px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.diary-entry-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.diary-entry-txt{font-family:var(--jp-serif);font-size:15px;white-space:pre-wrap;line-height:1.75}
+
+/* Quiz Contrast Box */
+.fb-contrast{
+  margin-top:8px;
+  padding:8px 10px;
+  border-radius:8px;
+  background:var(--paper);
+  border:1px solid var(--line);
+  text-align:left;
+  font-size:13px;
+  line-height:1.65;
+}
+
 /* Touch Target & Mobile Polish (375px zero-overflow) */
 .chip,.icon-btn{min-height:40px}
 .know,.flag{min-height:34px;padding:4px 9px}
@@ -1039,8 +1242,10 @@ ruby rt{font-family:var(--jp);font-size:10.5px;color:var(--muted);font-weight:40
 @media (max-width:520px){
   .wrap{padding:14px 12px calc(68px + env(safe-area-inset-bottom))}
   h1{font-size:21px}
+  input[type=search]{font-size:16px}
   .opts{grid-template-columns:1fr}
   .fc-face .big{font-size:30px}
+  .kata-big{font-size:30px}
   .tab{padding:11px 10px 10px;font-size:13.5px;min-height:44px}
   .stats{gap:8px;padding:4px 9px}
   .scard{padding:15px 13px}
@@ -1127,11 +1332,12 @@ ruby rt{font-family:var(--jp);font-size:10.5px;color:var(--muted);font-weight:40
   <main id="view"></main>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
+<div class="tok-pop" id="tokPop" role="dialog" aria-label="詞彙詳情" hidden></div>
 <div class="modal" id="bk" hidden>
   <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="bkT">
     <h2 id="bkT">備份／還原進度</h2>
-    <p class="sub">「已記熟」、「弱點字」、「連續天數 / XP」同「SRS 複習排程」存喺呢個瀏覽器。換機或清 cache 前，複製備份碼存低就得（完全兼容舊版 v2 備份碼）。</p>
-    <label for="bkOut">備份碼（v3）</label>
+    <p class="sub">「已記熟」、「弱點字」、「連續天數 / XP」、「SRS 複習排程」同「每日日記」存喺呢個瀏覽器。換機或清 cache 前，複製備份碼存低就得（完全兼容舊版 v2 / v3 備份碼）。</p>
+    <label for="bkOut">備份碼（v4）</label>
     <textarea id="bkOut" readonly rows="4"></textarea>
     <div class="btns"><button class="btn plain" id="bkCopy">複製備份碼</button></div>
     <label for="bkIn">還原：貼返備份碼</label>
@@ -2085,48 +2291,48 @@ const STORIES_DATA = [
     id:"s1",lessons:"L1–L3",title:"週末[しゅうまつ]の 予定[よてい]",zhTitle:"週末計劃",
     tags:["〜ませんか","頻率副詞","時間 に vs 無 に","動詞 ます形"],
     lines:[
-      {sp:"たけし",jp:"メアリーさん、{{週末[しゅうまつ]|しゅうまつ・週末（時間點要加 に）}}に {{何[なに]|なに・咩}}を しますか。",zh:"Mary，週末你會做咩呀？"},
-      {sp:"メアリー",jp:"{{土曜日[どようび]|どようび・星期六}}の {{朝[あさ]|あさ・朝早}}は うちで 日本語[にほんご]を 勉強[べんきょう]します。でも、{{午後[ごご]|ごご・下晝}}は ひまです。",zh:"星期六朝早喺屋企溫日文。不過下晝得閒。"},
-      {sp:"たけし",jp:"じゃあ、いっしょに {{映画[えいが]|えいが・電影（ng→い）}}を {{見[み]ませんか|みませんか・睇好唔好（禮貌邀請）}}。",zh:"咁一齊去睇戲好唔好？"},
-      {sp:"メアリー",jp:"いいですね！たけしさんは {{よく|よく・經常}} 映画[えいが]を 見[み]ますか。",zh:"好呀！Takeshi 你成日睇戲㗎？"},
-      {sp:"たけし",jp:"ええ、{{ときどき|ときどき・有時}} 見[み]ます。でも、テレビは {{あまり|あまり・唔係好（必配否定）}} 見[み]ません。",zh:"係呀，有時會睇。不過電視就唔係好睇。"},
-      {sp:"メアリー",jp:"私[わたし]も テレビは {{ぜんぜん|ぜんぜん・完全唔（必配否定）}} 見[み]ません。じゃあ、土曜日[どようび]の 二時[にじ]ごろ 会[あ]いましょう！",zh:"我都係完全唔睇電視。咁星期六大約兩點見啦！"}
+      {sp:"たけし",jp:"メアリーさん、{{週末[しゅうまつ]|しゅうまつ・週末（時間點要加 に）|L3:しゅうまつ:週末}}に {{何[なに]|なに・咩|L1:なん／なに:何}}を <<しますか>>。",zh:"Mary，週末你會做咩呀？"},
+      {sp:"メアリー",jp:"{{土曜日[どようび]|どようび・星期六|L3:どようび:土曜日}}の {{朝[あさ]|あさ・朝早|L3:あさ:朝}}は うちで 日本語[にほんご]を <<勉強[べんきょう]します>>。でも、{{午後[ごご]|ごご・下晝|L1:ごご:午後}}は <<ひまです>>。",zh:"星期六朝早喺屋企溫日文。不過下晝得閒。"},
+      {sp:"たけし",jp:"じゃあ、いっしょに {{映画[えいが]|えいが・電影（ng→い）|L3:えいが:映画}}を <<{{見[み]ませんか|みませんか・睇好唔好（禮貌邀請）|L3:みる:見る}}>>。",zh:"咁一齊去睇戲好唔好？"},
+      {sp:"メアリー",jp:"<<いいですね>>！たけしさんは {{よく|よく・經常|L3:よく:}} 映画[えいが]を <<見[み]ますか>>。",zh:"好呀！Takeshi 你成日睇戲㗎？"},
+      {sp:"たけし",jp:"ええ、{{ときどき|ときどき・有時|L3:ときどき:}} <<見[み]ます>>。でも、テレビは {{あまり|あまり・唔係好（必配否定）|L3:あまり:}} <<見[み]ません>>。",zh:"係呀，有時會睇。不過電視就唔係好睇。"},
+      {sp:"メアリー",jp:"私[わたし]も テレビは {{ぜんぜん|ぜんぜん・完全唔（必配否定）|L3:ぜんぜん:}} <<見[み]ません>>。じゃあ、土曜日[どようび]の 二時[にじ]ごろ <<会[あ]いましょう>>！",zh:"我都係完全唔睇電視。咁星期六大約兩點見啦！"}
     ]
   },
   {
     id:"s2",lessons:"L4",title:"カフェでの 待[ま]ち 合[あ]わせ",zhTitle:"Café 等人與過去回憶",
     tags:["あります vs います","位置詞","過去形 ました／ませんでした","時間長度"],
     lines:[
-      {sp:"スー",jp:"もしもし、メアリーさん？今[いま]、{{どこに いますか|どこに いますか・喺邊度（人用 います）}}。",zh:"喂，Mary 呀？你而家喺邊度？"},
-      {sp:"メアリー",jp:"すみません！今[いま]、{{バス停[てい]|バスてい・巴士站（停 ting→てい）}}の 前[まえ]に います。カフェは どこに {{ありますか|ありますか・喺邊度（死物用 あります）}}。",zh:"唔好意思！我而家喺巴士站前面。間 Café 喺邊度呀？"},
-      {sp:"スー",jp:"カフェは {{本屋[ほんや]|ほんや・書店}}と {{郵便局[ゆうびんきょく]|ゆうびんきょく・郵局}}の {{間[あいだ]|あいだ・中間（A と B の間）}}に ありますよ。銀行[ぎんこう]の {{隣[となり]|となり・隔離}}です。",zh:"間 Café 喺書店同郵局中間呀，銀行隔離。"},
-      {sp:"メアリー",jp:"わかりました！すぐ 行[い]きます。昨日[きのう]は 何[なに]を しましたか。",zh:"明白！即刻過嚟。你琴日做咗咩呀？"},
-      {sp:"スー",jp:"昨日[きのう]は アルバイトが ありませんでしたから、公園[こうえん]で {{二時間[にじかん]ぐらい|にじかんぐらい・大約兩個鐘（唔加 に）}} 写真[しゃしん]を 撮[と]りました。",zh:"琴日唔使返兼職，所以喺公園影咗大約兩個鐘相。"},
-      {sp:"メアリー",jp:"いいなあ。私[わたし]は 昨日[きのう] テストの 勉強[べんきょう]が ありましたから、{{どこにも 行[い]きませんでした|どこにも いきませんでした・邊度都冇去}}。",zh:"好羨慕呀。我琴日要溫測驗，所以邊度都冇去。"}
+      {sp:"スー",jp:"もしもし、メアリーさん？今[いま]、<<{{どこに いますか|どこに いますか・喺邊度（人用 います）|L4:いる:}}>>。",zh:"喂，Mary 呀？你而家喺邊度？"},
+      {sp:"メアリー",jp:"すみません！今[いま]、{{バス停[てい]|バスてい・巴士站（停 ting→てい）|L4:バスてい:バス停}}の 前[まえ]に <<います>>。カフェは どこに <<{{ありますか|ありますか・喺邊度（死物用 あります）|L4:ある:}}>>。",zh:"唔好意思！我而家喺巴士站前面。間 Café 喺邊度呀？"},
+      {sp:"スー",jp:"カフェは {{本屋[ほんや]|ほんや・書店|L4:ほんや:本屋}}と {{郵便局[ゆうびんきょく]|ゆうびんきょく・郵局|L2:ゆうびんきょく:郵便局}}の {{間[あいだ]|あいだ・中間（A と B の間）|L4:あいだ:間}}に <<ありますよ>>。銀行[ぎんこう]の <<{{隣[となり]|となり・隔離|L4:となり:隣}}です>>。",zh:"間 Café 喺書店同郵局中間呀，銀行隔離。"},
+      {sp:"メアリー",jp:"<<わかりました>>！すぐ <<行[い]きます>>。昨日[きのう]は 何[なに]を <<しましたか>>。",zh:"明白！即刻過嚟。你琴日做咗咩呀？"},
+      {sp:"スー",jp:"昨日[きのう]は アルバイトが <<ありませんでした>>から、公園[こうえん]で {{二時間[にじかん]ぐらい|にじかんぐらい・大約兩個鐘（唔加 に）|L4:いちじかん:一時間}} 写真[しゃしん]を <<撮[と]りました>>。",zh:"琴日唔使返兼職，所以喺公園影咗大約兩個鐘相。"},
+      {sp:"メアリー",jp:"いいなあ。私[わたし]は 昨日[きのう] テストの 勉強[べんきょう]が <<ありました>>から、<<{{どこにも 行[い]きませんでした|どこにも いきませんでした・邊度都冇去|L2:どこ:}}>>。",zh:"好羨慕呀。我琴日要溫測驗，所以邊度都冇去。"}
     ]
   },
   {
     id:"s3",lessons:"L5",title:"沖縄[おきなわ]旅行[りょこう]の 感想[かんそう]",zhTitle:"沖繩旅行感想",
     tags:["い形容詞過去","な形容詞否定","〜が好きです","〜枚"],
     lines:[
-      {sp:"たけし",jp:"先週[せんしゅう]の 沖縄[おきなわ]{{旅行[りょこう]|りょこう・旅行}}は どうでしたか。",zh:"上星期去沖繩旅行點呀？"},
-      {sp:"メアリー",jp:"とても {{楽[たの]しかったです|たのしかったです・好開心好玩（い形過去）}}！{{海[うみ]|うみ・海}}が すごく {{きれいでした|きれいでした・好靚（きれい 係 な形）}}。",zh:"超級好玩！個海勁靚。"},
-      {sp:"たけし",jp:"天気[てんき]は {{よかったですか|よかったですか・好唔好（いい→よかった）}}。",zh:"天氣好唔好呀？"},
-      {sp:"メアリー",jp:"ええ、毎日[まいにち] ちょっと {{暑[あつ]かった|あつかった・熱（天氣用 暑い）}}ですが、とても よかったです。私[わたし]は {{サーフィン|サーフィン・滑浪}}が 大好[だいす]きですから、海[うみ]で たくさん 泳[およ]ぎました。",zh:"係呀，每日都有啲熱，不過天氣好好。我好鍾意滑浪，所以喺海度游咗好耐水。"},
-      {sp:"たけし",jp:"いいですね。お{{土産[みやげ]|おみやげ・手信}}を 買[か]いましたか。",zh:"正呀。有冇買手信呀？"},
-      {sp:"メアリー",jp:"はい、かわいい Tシャツを {{三枚[さんまい]|さんまい・三件（薄嘢用 枚）}} 買[か]いました。でも、宿題[しゅくだい]が ありましたから、夜[よる]は {{暇[ひま]じゃありませんでした|ひまじゃありませんでした・唔得閒（な形過去否定）}}。",zh:"有呀，買咗三件好得意嘅 T 恤。不過因為有功課，夜晚其實唔得閒。"}
+      {sp:"たけし",jp:"先週[せんしゅう]の 沖縄[おきなわ]{{旅行[りょこう]|りょこう・旅行|L5:りょこう:旅行}}は <<どうでしたか>>。",zh:"上星期去沖繩旅行點呀？"},
+      {sp:"メアリー",jp:"とても <<{{楽[たの]しかったです|たのしかったです・好開心好玩（い形過去）|L5:たのしい:楽しい}}>>！{{海[うみ]|うみ・海|L5:うみ:海}}が すごく <<{{きれいでした|きれいでした・好靚（きれい 係 な形）|L5:きれい:}}>>。",zh:"超級好玩！個海勁靚。"},
+      {sp:"たけし",jp:"天気[てんき]は <<{{よかったですか|よかったですか・好唔好（いい→よかった）|L3:いい:}}>>。",zh:"天氣好唔好呀？"},
+      {sp:"メアリー",jp:"ええ、毎日[まいにち] ちょっと <<{{暑[あつ]かった|あつかった・熱（天氣用 暑い）|L5:あつい:暑い}}>>ですが、とても <<よかったです>>。私[わたし]は {{サーフィン|サーフィン・滑浪|L5:サーフィン:}}が 大好[だいす]きですから、海[うみ]で たくさん <<泳[およ]ぎました>>。",zh:"係呀，每日都有啲熱，不過天氣好好。我好鍾意滑浪，所以喺海度游咗好耐水。"},
+      {sp:"たけし",jp:"<<いいですね>>。お{{土産[みやげ]|おみやげ・手信|L5:おみやげ:お土産}}を <<買[か]いましたか>>。",zh:"正呀。有冇買手信呀？"},
+      {sp:"メアリー",jp:"はい、かわいい Tシャツを {{三枚[さんまい]|さんまい・三件（薄嘢用 枚）|L5:〜まい:〜枚}} <<買[か]いました>>。でも、宿題[しゅくだい]が <<ありました>>から、夜[よる]は <<{{暇[ひま]じゃありませんでした|ひまじゃありませんでした・唔得閒（な形過去否定）|L5:ひま:暇}}>>。",zh:"有呀，買咗三件好得意嘅 T 恤。不過因為有功課，夜晚其實唔得閒。"}
     ]
   },
   {
     id:"s4",lessons:"L6–L7",title:"駅[えき]からの 道案内[みちあんない]と 家族[かぞく]の 写真[しゃしん]",zhTitle:"問路與介紹家人",
     tags:["〜てください","〜てもいいですか","〜ています","背が高い","〜くて／〜で"],
     lines:[
-      {sp:"メアリー",jp:"すみません、{{市民病院[しみんびょういん]|しみんびょういん・市民醫院}}へ 行[い]きたいですが、道[みち]を 教[おし]えて {{ください|ください・請你〜}}。",zh:"唔好意思，我想去市民醫院，請問點行呀？"},
-      {sp:"親切[しんせつ]な人[ひと]",jp:"ここを まっすぐ 行[い]って、{{二[ふた]つ目[め]の 角[かど]|ふたつめのかど・第二個路口}}を 右[みぎ]に 曲[ま]がって ください。病院[びょういん]は 道[みち]の 左側[ひだりがわ]に ありますよ。",zh:"呢度一直行，喺第二個路口轉右。醫院就喺馬路左邊。"},
-      {sp:"メアリー",jp:"ありがとうございます！（咖啡店入面）あ、たけしさん、その 写真[しゃしん]を 見[み]ても {{いいですか|いいですか・可唔可以〜}}。",zh:"唔該晒！（喺 Café）呀，Takeshi，我可唔可以睇吓嗰張相呀？"},
-      {sp:"たけし",jp:"{{もちろん|もちろん・當然}}、どうぞ。私[わたし]の {{家族[かぞく]|かぞく・家人}}です。家族[かぞく]は {{四人[よにん]|よにん・四個人（冇 ん）}}です。",zh:"當然得啦，請睇。呢個係我屋企人，我屋企有四個人。"},
-      {sp:"メアリー",jp:"わあ、この {{背[せ]が 高[たか]くて|せがたかくて・又高又…（い形 て形）}}、Tシャツを {{着[き]ている|きている・著緊（着る Ru動詞）}} 男[おとこ]の 人[ひと]は だれですか。",zh:"嘩，呢個又高又著緊 T 恤嘅男人係邊個呀？"},
-      {sp:"たけし",jp:"{{兄[あに]|あに・（我）阿哥}}です。{{めがねを かけています|めがねをかけています・戴緊眼鏡}}。今[いま]、東京[とうきょう]に {{住[す]んでいて|すんでいて・住緊喺…}}、会社[かいしゃ]で 働[はたら]いています。{{親切[しんせつ]で|しんせつで・又親切又…（な形 て形）}} 頭[あたま]が いいですよ。",zh:"係我阿哥呀，戴緊眼鏡。佢而家住喺東京，喺公司返工。佢又親切又聰明㗎。"}
+      {sp:"メアリー",jp:"すみません、{{市民病院[しみんびょういん]|しみんびょういん・市民醫院|L6:しみんびょういん:市民病院}}へ <<行[い]きたいです>>が、道[みち]を <<教[おし]えて {{ください|ください・請你〜|L6:〜てください:}}>>。",zh:"唔好意思，我想去市民醫院，請問點行呀？"},
+      {sp:"親切[しんせつ]な人[ひと]",jp:"ここを まっすぐ 行[い]って、{{二[ふた]つ目[め]の 角[かど]|ふたつめのかど・第二個路口|L6:ふたつめのかど:二つ目の角}}を 右[みぎ]に <<曲[ま]がって ください>>。病院[びょういん]は 道[みち]の 左側[ひだりがわ]に <<ありますよ>>。",zh:"呢度一直行，喺第二個路口轉右。醫院就喺馬路左邊。"},
+      {sp:"メアリー",jp:"ありがとうございます！（咖啡店入面）あ、たけしさん、その 写真[しゃしん]を <<見[み]ても {{いいですか|いいですか・可唔可以〜|L6:〜てもいいですか:}}>>。",zh:"唔該晒！（喺 Café）呀，Takeshi，我可唔可以睇吓嗰張相呀？"},
+      {sp:"たけし",jp:"{{もちろん|もちろん・當然|L7:もちろん:}}、どうぞ。私[わたし]の {{家族[かぞく]|かぞく・家人|L7:かぞく:家族}}です。家族[かぞく]は <<{{四人[よにん]|よにん・四個人（冇 ん）|L7:〜にん:〜人}}です>>。",zh:"當然得啦，請睇。呢個係我屋企人，我屋企有四個人。"},
+      {sp:"メアリー",jp:"わあ、この {{背[せ]が 高[たか]くて|せがたかくて・又高又…（い形 て形）|L7:せがたかい:背が高い}}、Tシャツを {{着[き]ている|きている・著緊（着る Ru動詞）|L7:きる:着る}} 男[おとこ]の 人[ひと]は <<だれですか>>。",zh:"嘩，呢個又高又著緊 T 恤嘅男人係邊個呀？"},
+      {sp:"たけし",jp:"{{兄[あに]|あに・（我）阿哥|L7:あに:兄}}です。<<{{めがねを かけています|めがねをかけています・戴緊眼鏡|L7:めがねをかける:眼鏡をかける}}>>。今[いま]、東京[とうきょう]に {{住[す]んでいて|すんでいて・住緊喺…|L7:すむ:住む}}、会社[かいしゃ]で <<働[はたら]いています>>。{{親切[しんせつ]で|しんせつで・又親切又…（な形 て形）|L7:しんせつ:親切}} 頭[あたま]が <<いいですよ>>。",zh:"係我阿哥呀，戴緊眼鏡。佢而家住喺東京，喺公司返工。佢又親切又聰明㗎。"}
     ]
   }
 ];
@@ -2178,6 +2384,10 @@ if(!quests||typeof quests!=="object") quests={date:todayISO(),sprint:0,weakRev:0
 let srs=store.get("jv-srs",{});
 if(!srs||typeof srs!=="object"||Array.isArray(srs)) srs={};
 const SRS_DAYS=[1,3,7,14,30];
+
+let diary=store.get("jv-diary",[]);
+if(!Array.isArray(diary)) diary=[];
+let kataBest=Number(store.get("jv-kata-best",0))||0;
 
 function syncDailyRollover(){
   const td=todayISO();
@@ -2278,6 +2488,10 @@ const st={
   gq:"",
   furi:true,
   storyZh:true,
+  shadowPause:true,
+  shadowLoop:false,
+  endScan:false,
+  phonOpen:false,
   /* conjugation drill state */
   conjMode:"all"
 };
@@ -2370,19 +2584,26 @@ function showXpPop(text){
   setTimeout(()=>el.remove(),1000);
 }
 
-/* ---------- FURIGANA & iOS-SAFE AUDIO HELPERS ---------- */
+/* ---------- FURIGANA, TADOKU POPOVER & iOS-SAFE AUDIO HELPERS ---------- */
+function escAttr(s){return String(s||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");}
 function renderRuby(s){
   return s.replace(/([一-龯々ヶ]+)\[([^\]]+)\]/g,"<ruby>$1<rt>$2</rt></ruby>");
 }
 function plainJp(s){
   return s
+    .replace(/<<|>>/g,"")
     .replace(/\{\{([^|]+)\|[^}]+\}\}/g,"$1")
     .replace(/([一-龯々ヶ]+)\[([^\]]+)\]/g,"$1");
 }
 function renderStoryJp(s){
-  return s.replace(/\{\{([^|]+)\|([^}]+)\}\}/g,(_,jp,tip)=>
-    `<span class="vhl" tabindex="0" role="button" data-tip="${tip.replace(/"/g,"&quot;")}">${renderRuby(jp)}</span>`
-  ).replace(/([一-龯々ヶ]+)\[([^\]]+)\]/g,"<ruby>$1<rt>$2</rt></ruby>");
+  let out=s.replace(/<<([\s\S]*?)>>/g,(_,inner)=>{
+    const neg=/ません|ないです|じゃありません|なかった/.test(plainJp(inner));
+    return `<span class="end-hl${neg?" neg":""}">${inner}</span>`;
+  });
+  out=out.replace(/\{\{([^|]+)\|([^|}]+)(?:\|([^}]+))?\}\}/g,(_,jp,tip,wid)=>
+    `<span class="tok" tabindex="0" role="button" data-jp="${escAttr(plainJp(jp))}" data-tip="${escAttr(tip)}" data-wid="${escAttr(wid||"")}">${renderRuby(jp)}</span>`
+  );
+  return out.replace(/([一-龯々ヶ]+)\[([^\]]+)\]/g,"<ruby>$1<rt>$2</rt></ruby>");
 }
 
 let toastT=null;
@@ -2391,7 +2612,7 @@ function sayText(kana){
   return kana.replace(/[〜~]/g,"").replace(/[()（）]/g,"").replace(/／/g,"、").replace(/^T/,"ティー").replace(/^L/,"エル");
 }
 
-let cachedJaVoice=null, speechUnlocked=false, speakTimer=null;
+let cachedJaVoice=null, speechUnlocked=false, speakTimer=null, speakSeq=0;
 function loadJaVoice(){
   try{
     const s=window.speechSynthesis;
@@ -2423,25 +2644,320 @@ function unlockAudioOnce(){
 }
 ["pointerdown","touchstart","keydown"].forEach(ev=>document.addEventListener(ev,unlockAudioOnce,{once:true,passive:true}));
 
-function speak(kana,forceSlow=false){
+function speak(kana,forceSlow=false,onEnd=null){
+  const mySeq=++speakSeq;
   try{
     const s=window.speechSynthesis;
-    if(!s||!window.SpeechSynthesisUtterance){toast("呢個瀏覽器唔支援發音，試吓用 Chrome 或 Safari 開");return;}
+    if(!s||!window.SpeechSynthesisUtterance){
+      toast("呢個瀏覽器唔支援發音，試吓用 Chrome 或 Safari 開");
+      if(onEnd) onEnd();
+      return;
+    }
     clearTimeout(speakTimer);
     s.cancel();
     loadJaVoice();
+    const txt=sayText(kana);
     const run=()=>{
-      const u=new SpeechSynthesisUtterance(sayText(kana));
+      if(mySeq!==speakSeq) return;
+      const u=new SpeechSynthesisUtterance(txt);
       u.lang="ja-JP";
       if(cachedJaVoice) u.voice=cachedJaVoice;
       u.rate=(st.slow||forceSlow)?0.62:0.95;
+      let finished=false;
+      let fbTimer=null;
+      const done=()=>{
+        if(finished) return;
+        finished=true;
+        clearTimeout(fbTimer);
+        if(mySeq===speakSeq && onEnd) onEnd();
+      };
+      u.onend=done;
+      u.onerror=done;
+      fbTimer=setTimeout(done,Math.max(4500,txt.length*450));
       s.speak(u);
     };
     speakTimer=setTimeout(run,35);
-  }catch(e){toast("發唔到聲，試吓用瀏覽器直接開呢頁");}
+  }catch(e){
+    toast("發唔到聲，試吓用瀏覽器直接開呢頁");
+    if(onEnd) onEnd();
+  }
 }
-const sayBtn=(text,cls="")=>`<button class="say ${cls}" data-say="${text.replace(/"/g,"&quot;")}" aria-label="聽發音" title="聽發音">🔊</button>`;
-function bindSay(root){root.querySelectorAll("[data-say]").forEach(b=>{b.onclick=e=>{e.stopPropagation();speak(b.dataset.say,b.dataset.slow==="1");};});}
+const sayBtn=(text,cls="")=>`<button class="say ${cls}" data-say="${escAttr(text)}" aria-label="聽發音" title="聽發音">🔊</button>`;
+function bindSay(root){root.querySelectorAll("[data-say]").forEach(b=>{b.onclick=e=>{e.stopPropagation();stopShadow();speak(b.dataset.say,b.dataset.slow==="1");};});}
+
+/* Shadowing Audio Controller */
+const shadow={storyId:null,lineIdx:-1,timer:null};
+function updateShadowUI(){
+  document.querySelectorAll(".sline.speaking").forEach(el=>el.classList.remove("speaking"));
+  if(shadow.storyId!==null && shadow.lineIdx>=0){
+    const line=document.querySelector(`.sline[data-story="${shadow.storyId}"][data-line="${shadow.lineIdx}"]`);
+    if(line){
+      line.classList.add("speaking");
+      line.scrollIntoView({behavior:"smooth",block:"nearest"});
+    }
+  }
+  document.querySelectorAll("[data-shadow]").forEach(b=>{
+    const active=(shadow.storyId===b.dataset.shadow);
+    b.textContent = active ? "⏹ 停止跟讀" : "🎧 跟讀播放";
+    b.setAttribute("aria-pressed",active);
+  });
+}
+function stopShadow(){
+  speakSeq++;
+  clearTimeout(speakTimer);
+  clearTimeout(shadow.timer);
+  shadow.timer=null;
+  shadow.storyId=null;
+  shadow.lineIdx=-1;
+  try{window.speechSynthesis && window.speechSynthesis.cancel();}catch(e){}
+  updateShadowUI();
+}
+function playShadow(storyId,startIdx=0){
+  const story=STORIES_DATA.find(s=>s.id===storyId);
+  if(!story) return;
+  if(shadow.storyId===storyId && startIdx===0){stopShadow();return;}
+  stopShadow();
+  const playStep=idx=>{
+    if(idx>=story.lines.length){
+      if(st.shadowLoop){
+        shadow.timer=setTimeout(()=>playStep(0),st.shadowPause?1500:350);
+        return;
+      }
+      sfx.ok();
+      stopShadow();
+      toast("跟讀播放完成！");
+      return;
+    }
+    shadow.storyId=storyId;
+    shadow.lineIdx=idx;
+    updateShadowUI();
+    speak(plainJp(story.lines[idx].jp),false,()=>{
+      if(shadow.storyId!==storyId || shadow.lineIdx!==idx) return;
+      shadow.timer=setTimeout(()=>{
+        if(shadow.storyId!==storyId) return;
+        playStep(idx+1);
+      }, st.shadowPause?1500:260);
+    });
+  };
+  playStep(startIdx);
+}
+
+/* Tap-to-Lookup & One-Tap Add to SRS Popover */
+let activeTokEl=null;
+function closeTokPop(){
+  const p=$("tokPop");
+  if(p) p.hidden=true;
+  if(activeTokEl){activeTokEl.classList.remove("active");activeTokEl=null;}
+}
+function updateHeaderBadges(){
+  const dueN=getDueWords(WORDS).length;
+  $("sWeak").textContent=WORDS.filter(isWeak).length;
+  [$("bDailyDue"),$("bCardDue")].forEach(b=>{
+    if(!b) return;
+    b.textContent=dueN;
+    b.hidden=(dueN===0);
+  });
+}
+function openTokPop(el){
+  if(activeTokEl===el && !$("tokPop").hidden){closeTokPop();return;}
+  if(activeTokEl) activeTokEl.classList.remove("active");
+  activeTokEl=el; el.classList.add("active");
+
+  const jp=el.dataset.jp||el.textContent;
+  const tip=el.dataset.tip||"";
+  const parts=tip.split("・");
+  const reading=parts.length>1?parts[0]:"";
+  const meaning=parts.length>1?parts.slice(1).join("・"):tip;
+  let wid=el.dataset.wid||"";
+  if(!wid || !WORD_BY_ID[wid]){
+    const hit=WORDS.find(w=>w.kana===reading||w.kanji===jp||w.kana===jp);
+    wid=hit?hit.id:"";
+  }
+  const wObj=wid?WORD_BY_ID[wid]:null;
+  const pop=$("tokPop");
+  const isFlagged = wObj ? isWeak(wObj) : false;
+  const isUserWeak = wObj ? uweak.has(wObj.id) : false;
+
+  pop.innerHTML=`
+    <div class="tok-pop-head">
+      <div>
+        <div class="tok-pop-jp">${escAttr(jp)} ${sayBtn(reading||jp)}</div>
+        ${reading?`<div class="tok-pop-read">${escAttr(reading)}</div>`:""}
+      </div>
+      <button class="tok-pop-close" id="tokClose" aria-label="關閉">✕</button>
+    </div>
+    <div class="tok-pop-mean">${escAttr(meaning)}${wObj && wObj.hook?`<div style="margin-top:4px;font-size:12px;color:var(--muted)">💡 ${escAttr(wObj.hook)}</div>`:""}</div>
+    ${wObj?`<button class="tok-pop-srs ${isFlagged?"added":""}" id="tokSrsBtn">${isUserWeak?"✓ 已加入弱點 & 今日 SRS（再撳取消）":(wObj.weak?"⚠ 錯題本弱點（撳加入 SRS 今日複習）":"+ 加入弱點 / SRS")}</button>`:""}`;
+
+  pop.hidden=false;
+  const rect=el.getBoundingClientRect();
+  const pw=Math.min(320,window.innerWidth-24);
+  const ph=pop.offsetHeight||150;
+  let left=rect.left+(rect.width/2)-(pw/2);
+  left=Math.max(12,Math.min(left,window.innerWidth-pw-12));
+  let top=rect.bottom+8;
+  if(top+ph>window.innerHeight-16) top=Math.max(12,rect.top-ph-8);
+  pop.style.left=left+"px";
+  pop.style.top=top+"px";
+
+  bindSay(pop);
+  $("tokClose").onclick=closeTokPop;
+  if($("tokSrsBtn") && wObj){
+    $("tokSrsBtn").onclick=()=>{
+      const td=todayISO();
+      if(uweak.has(wObj.id)){
+        uweak.delete(wObj.id);
+        store.set("jv-weak",[...uweak]);
+        toast(`已移除「${wObj.kana}」自標弱點`);
+      } else {
+        uweak.add(wObj.id);
+        srs[wObj.id]={stage:0,next:td,last:td};
+        store.set("jv-weak",[...uweak]);
+        store.set("jv-srs",srs);
+        sfx.ok();
+        toast(`已將「${wObj.kana}」加入弱點同今日 SRS 複習`);
+      }
+      updateHeaderBadges();
+      openTokPop(el);
+    };
+  }
+}
+
+/* ---------- KATAKANA REFLEX BANK (30 REAL-WORLD LOANWORDS + RAW KATAKANA) ---------- */
+const KATA_EXTRA=[
+  {kana:"マクドナルド",mean:"麥當勞 McDonald's"},
+  {kana:"スマートフォン",mean:"智能手機 Smartphone"},
+  {kana:"アルゴリズム",mean:"演算法 Algorithm"},
+  {kana:"ニュース",mean:"新聞 News"},
+  {kana:"エネルギー",mean:"能源／精力 Energy"},
+  {kana:"システム",mean:"系統 System"},
+  {kana:"アプリ",mean:"手機 App"},
+  {kana:"インターネット",mean:"互聯網 Internet"},
+  {kana:"クレジットカード",mean:"信用卡 Credit Card"},
+  {kana:"スケジュール",mean:"日程表 Schedule"},
+  {kana:"キャンセル",mean:"取消 Cancel"},
+  {kana:"チェックイン",mean:"登記入住 Check-in"},
+  {kana:"パスワード",mean:"密碼 Password"},
+  {kana:"アップデート",mean:"更新 Update"},
+  {kana:"ストレス",mean:"壓力 Stress"},
+  {kana:"バランス",mean:"平衡 Balance"},
+  {kana:"ボランティア",mean:"義工 Volunteer"},
+  {kana:"リサイクル",mean:"回收再造 Recycle"},
+  {kana:"キャッシュレス",mean:"無現金支付 Cashless"},
+  {kana:"リモートワーク",mean:"遙距工作 Remote Work"},
+  {kana:"インフルエンザ",mean:"流感 Influenza"},
+  {kana:"アレルギー",mean:"過敏 Allergy"},
+  {kana:"ビタミン",mean:"維他命 Vitamin"},
+  {kana:"カロリー",mean:"卡路里 Calorie"},
+  {kana:"スーパーマーケット",mean:"超級市場 Supermarket"},
+  {kana:"エレベーター",mean:"升降機 Elevator"},
+  {kana:"エスカレーター",mean:"扶手電梯 Escalator"},
+  {kana:"タクシー",mean:"的士 Taxi"},
+  {kana:"チケット",mean:"門票／車票 Ticket"},
+  {kana:"デザイン",mean:"設計 Design"}
+];
+
+function getKataPool(){
+  const map=new Map();
+  WORDS.forEach(w=>{
+    const clean=w.kana.replace(/[〜()（）]/g,"").trim();
+    if(/^[ァ-ヶー・A-Za-z0-9\s]+$/.test(clean) && (clean.match(/[ァ-ヶ]/g)||[]).length>=2){
+      if(!map.has(clean)) map.set(clean,{kana:clean,mean:w.mean,wid:w.id});
+    }
+  });
+  KATA_EXTRA.forEach(x=>{
+    if(!map.has(x.kana)) map.set(x.kana,{kana:x.kana,mean:x.mean,wid:""});
+  });
+  return [...map.values()];
+}
+
+/* ---------- PHONETIC KANJI GROUPS (聲旁漢字組) ---------- */
+const PHONETIC_KANJI=[
+  {rad:"青",on:"セイ・ショウ",canto:"粵音 cing/zing（青）→ 多數讀 せい",chars:[
+    {k:"清",ex:"清潔",read:"せいけつ",zh:"清潔"},
+    {k:"晴",ex:"晴れ／晴天",read:"せいてん",zh:"晴天"},
+    {k:"精",ex:"精神",read:"せいしん",zh:"精神"},
+    {k:"静",ex:"静か",read:"しずか",zh:"安靜（訓）／セイ"}
+  ]},
+  {rad:"工",on:"コウ・ク",canto:"粵音 gung（工）→ 讀 こう",chars:[
+    {k:"空",ex:"空港",read:"くうこう",zh:"機場"},
+    {k:"功",ex:"成功",read:"せいこう",zh:"成功"},
+    {k:"紅",ex:"紅茶",read:"こうちゃ",zh:"紅茶"},
+    {k:"工",ex:"工場",read:"こうじょう",zh:"工廠"}
+  ]},
+  {rad:"方",on:"ホウ",canto:"粵音 fong（方）→ 讀 ほう",chars:[
+    {k:"放",ex:"放送",read:"ほうそう",zh:"廣播"},
+    {k:"訪",ex:"訪問",read:"ほうもん",zh:"訪問"},
+    {k:"防",ex:"予防",read:"よぼう",zh:"預防"},
+    {k:"方",ex:"方法",read:"ほうほう",zh:"方法"}
+  ]},
+  {rad:"白",on:"ハク・ビャク",canto:"粵音 baak（白）入聲 k → く",chars:[
+    {k:"百",ex:"百円",read:"ひゃくえん",zh:"一百円"},
+    {k:"拍",ex:"拍手",read:"はくしゅ",zh:"拍手"},
+    {k:"泊",ex:"宿泊",read:"しゅくはく",zh:"住宿"},
+    {k:"白",ex:"白黒",read:"しろくろ",zh:"黑白"}
+  ]},
+  {rad:"寺",on:"ジ・シ",canto:"粵音 zi/si（寺・時・持）→ じ／し",chars:[
+    {k:"時",ex:"時間",read:"じかん",zh:"時間"},
+    {k:"持",ex:"気持ち",read:"きもち",zh:"心情"},
+    {k:"待",ex:"期待",read:"きたい",zh:"期待（待 ま・つ）"},
+    {k:"寺",ex:"お寺",read:"おてら",zh:"寺廟"}
+  ]},
+  {rad:"反",on:"ハン",canto:"粵音 faan（反）→ はん（飯・販）",chars:[
+    {k:"飯",ex:"ご飯",read:"ごはん",zh:"飯"},
+    {k:"返",ex:"返事",read:"へんじ",zh:"回覆"},
+    {k:"板",ex:"黒板",read:"こくばん",zh:"黑板"},
+    {k:"販",ex:"自販機",read:"じはんき",zh:"自動販賣機"}
+  ]},
+  {rad:"生",on:"セイ・ショウ",canto:"粵音 saang ng 尾 → せい",chars:[
+    {k:"生",ex:"学生",read:"がくせい",zh:"學生"},
+    {k:"星",ex:"火星",read:"かせい",zh:"火星"},
+    {k:"性",ex:"性格",read:"せいかく",zh:"性格"},
+    {k:"姓",ex:"姓名",read:"せいめい",zh:"姓名"}
+  ]},
+  {rad:"古",on:"コ",canto:"粵音 gu（古）→ こ",chars:[
+    {k:"古",ex:"中古",read:"ちゅうこ",zh:"二手"},
+    {k:"故",ex:"事故",read:"じこ",zh:"事故"},
+    {k:"個",ex:"個人",read:"こじん",zh:"個人"},
+    {k:"固",ex:"固定",read:"こてい",zh:"固定"}
+  ]},
+  {rad:"包",on:"ホウ",canto:"粵音 baau（包）→ ほう",chars:[
+    {k:"包",ex:"小包",read:"こづつみ",zh:"包裹（ホウ）"},
+    {k:"抱",ex:"抱負",read:"ほうふ",zh:"抱負"},
+    {k:"泡",ex:"発泡",read:"はっぽう",zh:"發泡"},
+    {k:"飽",ex:"飽和",read:"ほうわ",zh:"飽和"}
+  ]},
+  {rad:"主",on:"シュ・チュウ・ジュウ",canto:"粵音 zyu（主・注・住）→ しゅ／ちゅう／じゅう",chars:[
+    {k:"主",ex:"主人",read:"しゅじん",zh:"丈夫／主人"},
+    {k:"住",ex:"住所",read:"じゅうしょ",zh:"住址"},
+    {k:"注",ex:"注意",read:"ちゅうい",zh:"注意"},
+    {k:"柱",ex:"電柱",read:"でんちゅう",zh:"電燈柱"}
+  ]},
+  {rad:"正",on:"セイ・ショウ",canto:"粵音 zing（正・政・整）→ せい",chars:[
+    {k:"正",ex:"正月",read:"しょうがつ",zh:"新年"},
+    {k:"政",ex:"政治",read:"せいじ",zh:"政治"},
+    {k:"整",ex:"整理",read:"せいり",zh:"整理"},
+    {k:"証",ex:"学生証",read:"がくせいしょう",zh:"學生證"}
+  ]},
+  {rad:"分",on:"フン・ブン・プン",canto:"粵音 fan（分・粉・紛）→ ふん／ぶん",chars:[
+    {k:"分",ex:"自分",read:"じぶん",zh:"自己"},
+    {k:"粉",ex:"花粉",read:"かふん",zh:"花粉"},
+    {k:"紛",ex:"紛失",read:"ふんしつ",zh:"遺失"},
+    {k:"雰",ex:"雰囲気",read:"ふんいき",zh:"氣氛"}
+  ]}
+];
+
+/* ---------- DIARY PROMPTS & STARTER CHIPS ---------- */
+const DIARY_CHIPS=[
+  {jp:"〜ています",tip:"正在做／狀態"},
+  {jp:"〜てから、",tip:"做完再…"},
+  {jp:"〜から、",tip:"因為…"},
+  {jp:"やり直す",tip:"重頭再做"},
+  {jp:"食べ切る",tip:"食晒"},
+  {jp:"出かける",tip:"出街"},
+  {jp:"よかったら、",tip:"方便嘅話"},
+  {jp:"〜たいです",tip:"想做…"}
+];
 
 /* ---------- DAILY SPRINT EXERCISE BANKS ---------- */
 const SENTENCE_BANK = [
@@ -2604,8 +3120,289 @@ function wordEl(w){
   return d;
 }
 
-/* ---------- DAILY SPRINT TAB (DUOLINGO-STYLE 5-MIN WORKOUT) ---------- */
-let sp=null;
+/* ---------- DAILY SPRINT TAB (DUOLINGO-STYLE 5-MIN WORKOUT, KATAKANA REFLEX & 3-LINE DIARY) ---------- */
+let sp=null, kr=null, diaryMode=false;
+
+function stopKataTimer(){
+  if(kr && kr.timer){clearInterval(kr.timer);kr.timer=null;}
+}
+function nextKataQuestion(){
+  const pool=getKataPool();
+  const cur=pool[Math.floor(Math.random()*pool.length)];
+  const others=[]; const seen=new Set([cur.kana]); const seenM=new Set([cur.mean]);
+  [...pool].sort(()=>Math.random()-.5).forEach(x=>{
+    if(others.length<3 && !seen.has(x.kana) && !seenM.has(x.mean)){
+      others.push(x); seen.add(x.kana); seenM.add(x.mean);
+    }
+  });
+  kr.cur=cur;
+  kr.opts=[cur,...others].sort(()=>Math.random()-.5);
+  kr.picked=null;
+  kr.locked=false;
+}
+function startKatakanaReflex(){
+  stopShadow();
+  stopKataTimer();
+  closeTokPop();
+  sp=null; diaryMode=false;
+  if(st.tab!=="daily"){
+    st.tab="daily";
+    document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.id==="t-daily"));
+    renderControls();
+  }
+  kr={left:60,score:0,total:0,combo:0,maxCombo:0,missed:[],cur:null,opts:[],picked:null,locked:false,done:false,xpAwarded:0,timer:null};
+  nextKataQuestion();
+  sfx.tap();
+  kr.timer=setInterval(()=>{
+    if(!kr||kr.done){stopKataTimer();return;}
+    kr.left--;
+    const tEl=$("krTime"), barEl=$("krBar");
+    if(tEl){
+      tEl.textContent=`⏱ ${kr.left}s`;
+      tEl.classList.toggle("urgent",kr.left<=10);
+    }
+    if(barEl) barEl.style.width=`${Math.max(0,Math.round((kr.left/60)*100))}%`;
+    if(kr.left<=0){
+      kr.done=true;
+      stopKataTimer();
+      const earned=Math.min(30,kr.score*2);
+      kr.xpAwarded=earned;
+      if(earned>0) addXp(earned,false);
+      if(kr.score>kataBest){
+        kataBest=kr.score;
+        store.set("jv-kata-best",kataBest);
+      }
+      sfx.win();
+      renderAll();
+    }
+  },1000);
+  renderAll();
+}
+
+function renderKatakanaReflex(v){
+  const box=document.createElement("div"); box.className="kata-wrap";
+  if(kr.done){
+    const acc=kr.total?Math.round((kr.score/kr.total)*100):0;
+    const avg=kr.score?(60/kr.score).toFixed(1):"—";
+    box.innerHTML=`
+      <div class="qbox done-box">
+        <div class="hanko-big" aria-label="反射特訓完成"><span>片假</span><span>達成</span></div>
+        <h2 style="font-family:var(--jp-serif);margin:6px 0 2px;font-size:21px">60 秒片假名反射結算</h2>
+        <p style="margin:0;font-size:13px;color:var(--muted)">歷史最高紀錄：${kataBest} 題／分鐘</p>
+        <div class="done-stats">
+          <div class="dstat"><b>${kr.score} 題</b><span>平均 ${avg} 秒/題</span></div>
+          <div class="dstat"><b>${acc}%</b><span>準確率</span></div>
+          <div class="dstat"><b>+${kr.xpAwarded}</b><span>獲得 XP</span></div>
+        </div>
+        ${kr.missed.length?`
+          <div style="width:100%;text-align:left;margin-top:8px">
+            <b style="font-size:13.5px">今輪甩轆外來語（${kr.missed.length}）：</b>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
+              ${kr.missed.map(m=>`<div class="gex" style="padding:7px 10px"><div><b style="font-family:var(--jp)">${m.kana}</b> ＝ ${m.mean}</div>${sayBtn(m.kana)}</div>`).join("")}
+            </div>
+          </div>`:""}
+        <div class="btns" style="margin-top:8px">
+          <button class="btn start-btn" id="krAgain">再挑戰 60 秒</button>
+          <button class="btn plain" id="krBack">返回每日總覽</button>
+        </div>
+      </div>`;
+    v.append(box);
+    bindSay(box);
+    $("krAgain").onclick=startKatakanaReflex;
+    $("krBack").onclick=()=>{stopKataTimer();kr=null;renderAll();};
+    return;
+  }
+
+  const pct=Math.max(0,Math.round((kr.left/60)*100));
+  const hdr=document.createElement("div"); hdr.className="sp-hdr";
+  hdr.innerHTML=`
+    <button class="icon-btn" id="krExit" aria-label="退出片假名反射" title="退出">✕</button>
+    <div class="bar-track"><div class="bar-fill ${kr.left<=10?"":"ok"}" id="krBar" style="width:${pct}%"></div></div>
+    <span class="kata-timer ${kr.left<=10?"urgent":""}" id="krTime">⏱ ${kr.left}s</span>`;
+  box.append(hdr);
+
+  const meta=document.createElement("div"); meta.className="prog kata-meta";
+  meta.innerHTML=`<span>得分 <b>${kr.score}</b> / ${kr.total} · 紀錄 ${kataBest}</span>${kr.combo>=2?`<span class="combo-badge">🔥 ${kr.combo} 連擊</span>`:""}`;
+  box.append(meta);
+
+  const qbox=document.createElement("div"); qbox.className="qbox";
+  qbox.innerHTML=`
+    <div class="sp-type">⚡ 60 秒片假名反射 · 越快越好</div>
+    <div class="kata-big">${kr.cur.kana} ${sayBtn(kr.cur.kana,"lg")}</div>
+    <div class="opts" id="krOpts"></div>`;
+  box.append(qbox);
+  v.append(box);
+
+  const o=$("krOpts");
+  kr.opts.forEach((op,idx)=>{
+    const b=document.createElement("button"); b.className="opt zh"; b.textContent=op.mean;
+    if(kr.picked!==null){
+      if(op===kr.cur) b.classList.add("right");
+      else if(idx===kr.picked) b.classList.add("wrong");
+    }
+    b.onclick=()=>{
+      if(kr.locked||kr.done) return;
+      kr.locked=true;
+      kr.picked=idx;
+      kr.total++;
+      const ok=(op===kr.cur);
+      speak(kr.cur.kana);
+      if(ok){
+        kr.score++; kr.combo++; kr.maxCombo=Math.max(kr.maxCombo,kr.combo);
+        sfx.ok();
+        qbox.classList.add("pulse-ok");
+      } else {
+        kr.combo=0; sfx.no();
+        if(!kr.missed.some(m=>m.kana===kr.cur.kana)) kr.missed.push(kr.cur);
+        qbox.classList.add("shake");
+      }
+      renderAll();
+      setTimeout(()=>{
+        if(!kr||kr.done) return;
+        nextKataQuestion();
+        renderAll();
+      },260);
+    };
+    o.append(b);
+  });
+  bindSay(qbox);
+  $("krExit").onclick=()=>{stopKataTimer();kr=null;renderAll();};
+}
+
+function buildAiDiaryPrompt(dateStr,text){
+  return `請幫我潤飾以下日文日記，指出中式日文，並示範日本人喺真實生活會點講：\n\n（${dateStr}）\n${text.trim()}`;
+}
+function copyTextSafe(txt,okMsg){
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(()=>toast(okMsg),()=>fallbackCopy(txt,okMsg));
+    } else fallbackCopy(txt,okMsg);
+  }catch(e){fallbackCopy(txt,okMsg);}
+}
+function fallbackCopy(txt,okMsg){
+  const ta=document.createElement("textarea");
+  ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.append(ta); ta.focus(); ta.select();
+  try{document.execCommand("copy");toast(okMsg);}catch(e){toast("自動複製唔得，請手動長按複製");}
+  ta.remove();
+}
+
+function renderDiary(v){
+  const td=todayISO();
+  const todayRec=diary.find(e=>e.date===td);
+  const box=document.createElement("div"); box.className="diary-wrap";
+  box.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <button class="icon-btn" id="diaryBack">← 返回每日總覽</button>
+      <span class="gbadge">📅 ${td}</span>
+    </div>
+    <section class="d-card">
+      <div>
+        <h2 style="font-family:var(--jp-serif);margin:0 0 4px;font-size:20px">📝 每日 3 句日記</h2>
+        <p style="margin:0;font-size:13px;color:var(--muted)">唔使長、唔使完美，每日寫 3 句生活日文就夠。寫完一鍵複製畀我／AI 幫你潤飾！</p>
+      </div>
+      <div class="diary-prompts">
+        <b>今日寫作提示（揀 2–3 條答）：</b>
+        <ul>
+          <li>今日做咗咩？（例：図書館で 勉強しました）</li>
+          <li>食咗咩好嘢或去咗邊？（例：カフェで コーヒーを 飲みました）</li>
+          <li>聽日有咩計劃？（例：明日 友だちに 会います）</li>
+          <li>今日一句感想（い／な形容詞：楽しかった・大変でした）</li>
+        </ul>
+      </div>
+      <div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px">撳下面詞塊直接插入句型／複合動詞（避免逐字直譯）：</div>
+        <div class="diary-chips" id="diaryChips"></div>
+      </div>
+      <textarea id="diaryTa" class="diary-ta" placeholder="例：今日、カフェで日本語を勉強しました。&#10;新しい漢字がちょっと難しかったです。&#10;明日もやり直して、がんばります！"></textarea>
+      <div class="btns" style="justify-content:flex-start">
+        <button class="btn start-btn" id="diarySave">💾 儲存日記</button>
+        <button class="btn plain" id="diaryCopyAi">📋 複製去畀 AI 潤飾</button>
+      </div>
+    </section>
+    <section class="d-card" id="diaryHistCard">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <b style="font-family:var(--jp-serif);font-size:17px">過往日記（${diary.length} 篇）</b>
+      </div>
+      <div id="diaryHist"></div>
+    </section>`;
+  v.append(box);
+
+  const ta=$("diaryTa");
+  if(todayRec) ta.value=todayRec.text;
+
+  const dc=$("diaryChips");
+  DIARY_CHIPS.forEach(c=>{
+    const b=document.createElement("button");
+    b.className="chip";
+    b.innerHTML=`<span style="font-family:var(--jp)">${c.jp}</span> <span style="font-size:11.5px;color:var(--muted)">(${c.tip})</span>`;
+    b.onclick=()=>{
+      const s=ta.selectionStart||0, e=ta.selectionEnd||0;
+      const val=ta.value;
+      const ins=c.jp.replace(/^〜/,"");
+      ta.value=val.slice(0,s)+ins+val.slice(e);
+      ta.focus();
+      ta.selectionStart=ta.selectionEnd=s+ins.length;
+      sfx.tap();
+    };
+    dc.append(b);
+  });
+
+  $("diarySave").onclick=()=>{
+    const txt=ta.value.trim();
+    if(!txt){toast("寫返一兩句先儲存啦 ✍️");return;}
+    const now=new Date().toISOString();
+    const idx=diary.findIndex(e=>e.date===td);
+    if(idx>=0) diary[idx]={date:td,text:txt,updatedAt:now};
+    else diary.unshift({date:td,text:txt,updatedAt:now});
+    diary.sort((a,b)=>b.date.localeCompare(a.date));
+    store.set("jv-diary",diary);
+    if(!quests.diary){
+      quests.diary=1;
+      store.set("jv-quests",quests);
+      addXp(10);
+    }
+    sfx.ok();
+    toast("✓ 今日日記已儲存！");
+    renderAll();
+  };
+
+  $("diaryCopyAi").onclick=()=>{
+    const txt=ta.value.trim();
+    if(!txt){toast("寫返一兩句先複製去潤飾 ✍️");return;}
+    copyTextSafe(buildAiDiaryPrompt(td,txt),"✓ 已複製日記＋潤飾指令！去貼上畀 AI 就得");
+  };
+
+  const hist=$("diaryHist");
+  if(!diary.length){
+    hist.innerHTML=`<p class="empty" style="padding:18px 0">未有儲存過嘅日記。寫完上面撳「儲存日記」就會記低！</p>`;
+  } else {
+    hist.style.display="flex"; hist.style.flexDirection="column"; hist.style.gap="8px";
+    diary.forEach((ent,i)=>{
+      const card=document.createElement("div"); card.className="diary-entry";
+      card.innerHTML=`
+        <div class="diary-entry-head">
+          <span class="gbadge">${ent.date}</span>
+          <div class="row">
+            <button class="chip" data-load="${i}">編輯</button>
+            <button class="chip" data-ai="${i}">📋 AI 潤飾</button>
+          </div>
+        </div>
+        <div class="diary-entry-txt">${escAttr(ent.text)}</div>`;
+      card.querySelector("[data-load]").onclick=()=>{
+        ta.value=ent.text;
+        ta.focus();
+        toast(`已載入 ${ent.date} 日記到編輯區`);
+      };
+      card.querySelector("[data-ai]").onclick=()=>{
+        copyTextSafe(buildAiDiaryPrompt(ent.date,ent.text),`✓ 已複製 ${ent.date} 日記＋潤飾指令`);
+      };
+      hist.append(card);
+    });
+  }
+
+  $("diaryBack").onclick=()=>{diaryMode=false;renderAll();};
+}
 
 function pickSmartWords(count,excludeIds=new Set()){
   const due=getDueWords(WORDS).filter(w=>!excludeIds.has(w.id));
@@ -2703,12 +3500,15 @@ function startDailySprint(){
 function renderDaily(){
   syncDailyRollover();
   const v=$("view"); v.innerHTML="";
+  if(kr){ renderKatakanaReflex(v); return; }
+  if(diaryMode){ renderDiary(v); return; }
   if(sp){ renderDailySprint(v); return; }
 
   const td=todayISO();
   const dueList=getDueWords(WORDS);
   const xpPct=Math.min(100,Math.round(((xp.today||0)/50)*100));
   const wdays=weekDaysISO();
+  const hasTodayDiary=diary.some(e=>e.date===td);
 
   const wrap=document.createElement("div"); wrap.className="daily-wrap";
 
@@ -2768,7 +3568,7 @@ function renderDaily(){
     </div>`;
   wrap.append(qCard);
 
-  /* 4. Quick Jump Cards (SRS Due Flashcards + Conjugation Drill) */
+  /* 4. Quick Jump Cards (SRS Due Flashcards + Conjugation + Katakana Reflex + Diary) */
   const qrow=document.createElement("div"); qrow.className="quick-row";
   qrow.innerHTML=`
     <button class="quick-card" id="goDueCards">
@@ -2778,6 +3578,14 @@ function renderDaily(){
     <button class="quick-card" id="goConjDrill">
       <b>⚡ 變位特訓（て形・形容詞）</b>
       <span>快打訓練動詞て形、い／な形容詞過去否定</span>
+    </button>
+    <button class="quick-card" id="goKataReflex">
+      <b>⚡ 60 秒片假名反射</b>
+      <span>極速配對外來語＋語音（最高 ${kataBest} 題／分）</span>
+    </button>
+    <button class="quick-card" id="goDiary">
+      <b>📝 每日 3 句日記${hasTodayDiary?"（今日已寫 ✓）":""}</b>
+      <span>用日文寫 3 句生活＋一鍵複製畀 AI 潤飾</span>
     </button>`;
   wrap.append(qrow);
 
@@ -2785,6 +3593,8 @@ function renderDaily(){
   $("startSprintBtn").onclick=startDailySprint;
   $("goDueCards").onclick=()=>{st.cardDueOnly=true;switchTab("card");};
   $("goConjDrill").onclick=()=>{st.gsub="conj";switchTab("gram");};
+  $("goKataReflex").onclick=startKatakanaReflex;
+  $("goDiary").onclick=()=>{diaryMode=true;renderAll();};
 }
 
 function renderDailySprint(v){
@@ -3072,9 +3882,13 @@ function renderDailySprint(v){
       o.append(b);
     });
     if(step.picked!==null){
-      const wasOk=(step.opts[step.picked]===step.w);
+      const pickedW=step.opts[step.picked];
+      const wasOk=(pickedW===step.w);
       if(!wasOk) qbox.classList.add("shake"); else qbox.classList.add("pulse-ok");
-      $("aFb").innerHTML=`${wasOk?"✓ 聽得好準！":"✗ 剛才係"} <b style="font-family:var(--jp)">${step.w.kana}${step.w.kanji?`（${step.w.kanji}）`:""}</b>＝${step.w.mean} ${sayBtn(step.w.kana)}${step.w.hook?"<br>💡 "+step.w.hook:""}${wasOk?"":"（陣間會重做）"}`;
+      const contrastHtml = !wasOk
+        ? `<div class="fb-contrast">✗ 你揀咗「<b>${pickedW.mean}</b>」＝<b style="font-family:var(--jp)">${pickedW.kana}</b><br>✓ 剛才係「<b style="font-family:var(--jp)">${step.w.kana}${step.w.kanji?`（${step.w.kanji}）`:""}</b>」＝<b>${step.w.mean}</b> ${sayBtn(step.w.kana)}（陣間會重做）</div>`
+        : `✓ 聽得好準！<b style="font-family:var(--jp)">${step.w.kana}${step.w.kanji?`（${step.w.kanji}）`:""}</b>＝${step.w.mean} ${sayBtn(step.w.kana)}`;
+      $("aFb").innerHTML=`${contrastHtml}${step.w.hook?"<br>💡 "+step.w.hook:""}`;
       const nx=document.createElement("div"); nx.className="btns";
       const b=document.createElement("button"); b.className="btn plain"; b.textContent="繼續"; b.onclick=advance;
       nx.append(b); qbox.append(nx);
@@ -3087,7 +3901,36 @@ function renderDailySprint(v){
 
 function renderList(list){
   const v=$("view");v.innerHTML="";
-  if(!list.length){v.innerHTML=`<p class="empty">冇字符合篩選。試吓揀「全部」或者清空搜尋。</p>`;return;}
+  /* Collapsible Phonetic Kanji Reference Card (聲旁漢字規律) */
+  const pd=document.createElement("details");
+  pd.className="d-card phon-drawer";
+  pd.id="phonDrawer";
+  pd.open=Boolean(st.phonOpen);
+  pd.innerHTML=`
+    <summary><span>🔤 聲旁漢字規律（以舊帶新 · ${PHONETIC_KANJI.length} 組）</span><span class="chev">▾</span></summary>
+    <div style="font-size:12.5px;color:var(--muted);margin-top:6px">記住一個聲旁音讀，成組 N5–N3 漢字一齊推算（撳下面例詞可聽日文發音）：</div>
+    <div class="phon-grid">
+      ${PHONETIC_KANJI.map(g=>`
+        <div class="phon-card">
+          <div class="phon-head">
+            <span class="phon-rad">${g.rad} → ${g.on}</span>
+            <span class="phon-canto">${g.canto}</span>
+          </div>
+          <div class="phon-chars">
+            ${g.chars.map(c=>`<button class="phon-char" data-say="${escAttr(c.read)}" title="聽 ${escAttr(c.ex)} 發音"><b>${c.k}</b>${c.ex}（${c.read}）· ${c.zh}</button>`).join("")}
+          </div>
+        </div>`).join("")}
+    </div>`;
+  pd.ontoggle=()=>{st.phonOpen=pd.open;};
+  bindSay(pd);
+  v.append(pd);
+
+  if(!list.length){
+    const emp=document.createElement("p"); emp.className="empty";
+    emp.textContent="冇字符合篩選。試吓揀「全部」或者清空搜尋。";
+    v.append(emp);
+    return;
+  }
   let keys, keyOf, label;
   if(st.group==="lesson"){keys=LESSON_ORDER;keyOf=w=>w.lesson;label=k=>LESSON_LABEL[k];}
   else if(st.group==="pos"){keys=Object.keys(POS);keyOf=w=>w.pos;label=k=>POS[k];}
@@ -3235,8 +4078,12 @@ function renderQuiz(list){
   const setup=document.createElement("div");setup.className="qsetup";
   setup.innerHTML=`
     <div class="row"><label class="lbl">題數</label><div class="row" id="qScopeRow"></div></div>
-    <div class="row"><label class="lbl">模式</label><div class="row" id="qModeRow"></div></div>`;
+    <div class="row"><label class="lbl">模式</label><div class="row" id="qModeRow"></div></div>
+    <div class="row" style="border-top:1px dashed var(--line);padding-top:8px">
+      <button class="chip" id="qKataLaunch">⚡ 60 秒片假名反射特訓（最高 ${kataBest} 題／分）</button>
+    </div>`;
   box.append(setup);
+  setup.querySelector("#qKataLaunch").onclick=startKatakanaReflex;
 
   const sr=setup.querySelector("#qScopeRow");
   [
@@ -3340,7 +4187,18 @@ function renderQuiz(list){
   if(qz.picked){
     const wasOk=(qz.picked===it.w);
     qbox.classList.add(wasOk?"pulse-ok":"shake");
-    $("fb").innerHTML=`${wasOk?"✓ 啱！":"✗ 答案係"} <b style="font-family:var(--jp)">${it.w.kana}${it.w.kanji?`（${it.w.kanji}）`:""}</b>＝${it.w.mean} ${sayBtn(it.w.kana)}${it.w.hook?"<br>💡 "+it.w.hook:""}${it.w.ff?"<br>🎭 "+it.w.ff:""}`;
+    let fbHtml="";
+    if(wasOk){
+      fbHtml=`✓ 啱！<b style="font-family:var(--jp)">${it.w.kana}${it.w.kanji?`（${it.w.kanji}）`:""}</b>＝${it.w.mean} ${sayBtn(it.w.kana)}`;
+    } else {
+      const pw=qz.picked;
+      fbHtml=`<div class="fb-contrast">
+        <div>✗ 你揀咗「<b style="font-family:var(--jp)">${pw.kana}${pw.kanji?`（${pw.kanji}）`:""}</b>」＝<b>${pw.mean}</b>（${POS[pw.pos]}）${sayBtn(pw.kana)}</div>
+        <div>✓ 正解係「<b style="font-family:var(--jp)">${it.w.kana}${it.w.kanji?`（${it.w.kanji}）`:""}</b>」＝<b>${it.w.mean}</b>（${POS[it.w.pos]}）${sayBtn(it.w.kana)}</div>
+        ${pw.ff?`<div style="margin-top:3px;color:var(--muted)">🎭 混淆點：${pw.ff}</div>`:""}
+      </div>`;
+    }
+    $("fb").innerHTML=`${fbHtml}${it.w.hook?"<br>💡 "+it.w.hook:""}${it.w.ff?"<br>🎭 "+it.w.ff:""}`;
     const nx=document.createElement("div");nx.className="btns";
     const b=document.createElement("button");b.className="btn plain";b.textContent=qz.i+1>=qz.items.length?"睇成績":"下一題";b.onclick=()=>{qz.i++;qz.picked=null;renderAll();};
     nx.append(b);qbox.append(nx);
@@ -3378,6 +4236,9 @@ function renderGrammarHub(){
       <div class="row">
         ${st.gsub!=="conj"?`<button class="chip" id="gFuri" aria-pressed="${st.furi}">振假名：${st.furi?"顯示":"隱藏"}</button>`:""}
         ${st.gsub==="stories"?`<button class="chip" id="gStoZh" aria-pressed="${st.storyZh}">翻譯：${st.storyZh?"顯示":"隱藏"}</button>`:""}
+        ${st.gsub==="stories"?`<button class="chip" id="gEndScan" aria-pressed="${st.endScan}">🎯 句尾高亮</button>`:""}
+        ${st.gsub==="stories"?`<button class="chip" id="gShPause" aria-pressed="${st.shadowPause}">跟讀停頓 1.5s</button>`:""}
+        ${st.gsub==="stories"?`<button class="chip" id="gShLoop" aria-pressed="${st.shadowLoop}">🔁 循環</button>`:""}
         <button class="chip" id="gSlow" aria-pressed="${st.slow}">🐢 慢速</button>
       </div>
     </div>`;
@@ -3397,11 +4258,14 @@ function renderGrammarHub(){
   wrap.append(bar);
   v.append(wrap);
 
-  $("gSubPat").onclick=()=>{st.gsub="patterns";renderGrammarHub();};
-  $("gSubSto").onclick=()=>{st.gsub="stories";renderGrammarHub();};
-  $("gSubConj").onclick=()=>{st.gsub="conj";if(!conjCur) nextConjItem();renderGrammarHub();};
+  $("gSubPat").onclick=()=>{stopShadow();closeTokPop();st.gsub="patterns";renderGrammarHub();};
+  $("gSubSto").onclick=()=>{stopShadow();closeTokPop();st.gsub="stories";renderGrammarHub();};
+  $("gSubConj").onclick=()=>{stopShadow();closeTokPop();st.gsub="conj";if(!conjCur) nextConjItem();renderGrammarHub();};
   if($("gFuri")) $("gFuri").onclick=()=>{st.furi=!st.furi;renderGrammarHub();};
   if($("gStoZh")) $("gStoZh").onclick=()=>{st.storyZh=!st.storyZh;renderGrammarHub();};
+  if($("gEndScan")) $("gEndScan").onclick=()=>{st.endScan=!st.endScan;renderGrammarHub();};
+  if($("gShPause")) $("gShPause").onclick=()=>{st.shadowPause=!st.shadowPause;renderGrammarHub();};
+  if($("gShLoop")) $("gShLoop").onclick=()=>{st.shadowLoop=!st.shadowLoop;renderGrammarHub();};
   $("gSlow").onclick=()=>{st.slow=!st.slow;renderGrammarHub();};
 
   if(st.gsub==="patterns"){
@@ -3417,22 +4281,23 @@ function renderGrammarHub(){
   } else if(st.gsub==="stories"){
     const slist=document.createElement("div");slist.className="g-list";
     if(!st.storyZh) slist.classList.add("hide-zh");
+    if(st.endScan) slist.classList.add("end-scan-on");
     STORIES_DATA.forEach(s=>{
       const card=document.createElement("article");card.className="scard";
-      const fullSpeech=s.lines.map(l=>plainJp(l.jp)).join("。");
+      const isPlaying=(shadow.storyId===s.id);
       card.innerHTML=`
         <div class="shead">
           <div>
             <span class="gbadge">${s.lessons}</span>
             <h2 class="stitle" style="margin-top:6px">${renderRuby(s.title)}</h2>
-            <div class="ssub">${s.zhTitle}（撳虛線底線字詞睇讀音同解釋）</div>
+            <div class="ssub">${s.zhTitle}（撳虛線詞彙即查讀音＋一鍵加入 SRS）</div>
             <div class="stags">${s.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
           </div>
-          <button class="btn plain" data-say="${fullSpeech.replace(/"/g,"&quot;")}">🔊 朗讀全文</button>
+          <button class="btn plain" data-shadow="${s.id}" aria-pressed="${isPlaying}">${isPlaying?"⏹ 停止跟讀":"🎧 跟讀播放"}</button>
         </div>
         <div class="slines">
           ${s.lines.map((l,idx)=>`
-            <div class="sline" data-line="${idx}">
+            <div class="sline ${isPlaying&&shadow.lineIdx===idx?"speaking":""}" data-story="${s.id}" data-line="${idx}">
               <div class="sline-body">
                 ${l.sp?`<span class="spkr">${renderRuby(l.sp)}</span>`:""}
                 <div class="sjp">${renderStoryJp(l.jp)}</div>
@@ -3441,18 +4306,10 @@ function renderGrammarHub(){
               ${sayBtn(plainJp(l.jp))}
             </div>`).join("")}
         </div>`;
-      card.querySelectorAll(".vhl").forEach(el=>{
-        const showTip=()=>{
-          const lineEl=el.closest(".sline-body");
-          const existing=lineEl.querySelector(".vpop");
-          if(existing && existing.dataset.for===el.dataset.tip){existing.remove();return;}
-          if(existing) existing.remove();
-          const pop=document.createElement("div");pop.className="vpop";pop.dataset.for=el.dataset.tip;
-          pop.textContent="詞彙筆記："+el.dataset.tip;
-          lineEl.append(pop);
-        };
-        el.onclick=showTip;
-        el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showTip();}};
+      card.querySelector("[data-shadow]").onclick=()=>playShadow(s.id,0);
+      card.querySelectorAll(".tok").forEach(el=>{
+        el.onclick=e=>{e.stopPropagation();openTokPop(el);};
+        el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();openTokPop(el);}};
       });
       bindSay(card);
       slist.append(card);
@@ -3555,6 +4412,10 @@ function renderGrammarList(container){
 
 /* ---------- MAIN RENDER & TAB SWITCHING ---------- */
 function switchTab(t){
+  stopShadow();
+  stopKataTimer();
+  closeTokPop();
+  sp=null; kr=null; diaryMode=false;
   st.tab=t;
   const map={daily:"t-daily",list:"t-list",card:"t-card",quiz:"t-quiz",gram:"t-gram"};
   document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.id===map[t]));
@@ -3582,12 +4443,12 @@ function renderAll(){
   else renderGrammarHub();
 }
 
-/* ---------- 備份／還原（v3，100% 兼容舊版 v2） ---------- */
+/* ---------- 備份／還原（v4，100% 兼容舊版 v2 / v3） ---------- */
 function backupCode(){
   syncDailyRollover();
   return JSON.stringify({
     app:"jv",
-    v:3,
+    v:4,
     date:todayISO(),
     known:[...known],
     weak:[...uweak],
@@ -3595,12 +4456,14 @@ function backupCode(){
     xp,
     dailyDate:todayISO(),
     quests,
-    srs
+    srs,
+    diary,
+    kataBest
   });
 }
 function openBackup(){
   $("bkOut").value=backupCode();$("bkIn").value="";
-  $("bkMsg").textContent=`而家有 ${known.size} 個記熟、${uweak.size} 個自標弱點、連續 ${streak.count||0} 日、累計 ${xp.total||0} XP。`;
+  $("bkMsg").textContent=`而家有 ${known.size} 個記熟、${uweak.size} 個自標弱點、連續 ${streak.count||0} 日、累計 ${xp.total||0} XP、日記 ${diary.length} 篇。`;
   $("bkReplace").textContent="取代還原";$("bkReplace").dataset.arm="";
   $("bk").hidden=false;
   setTimeout(()=>{const t=$("bkOut");t.focus();t.select();},50);
@@ -3615,13 +4478,18 @@ function parseBackup(){
       if(VALID.has(id) && v && typeof v==="object" && typeof v.next==="string") cleanSrs[id]=v;
     });
   }
+  const cleanDiary = Array.isArray(d.diary)
+    ? d.diary.filter(x=>x && typeof x.date==="string" && typeof x.text==="string")
+    : [];
   return {
     known:migrate(d.known),
     weak:migrate(d.weak||[]),
     streak:(d.streak && typeof d.streak==="object")?d.streak:null,
     xp:(d.xp && typeof d.xp==="object")?d.xp:null,
     quests:(d.quests && typeof d.quests==="object")?d.quests:null,
-    srs:cleanSrs
+    srs:cleanSrs,
+    diary:cleanDiary,
+    kataBest:Number(d.kataBest)||0
   };
 }
 function applyBackup(d,replace){
@@ -3631,6 +4499,8 @@ function applyBackup(d,replace){
     if(d.xp) xp=d.xp;
     if(d.quests) quests=d.quests;
     if(Object.keys(d.srs).length || d.streak) srs=d.srs;
+    diary=d.diary;
+    if(d.kataBest) kataBest=d.kataBest;
   } else {
     d.known.forEach(x=>known.add(x));
     d.weak.forEach(x=>uweak.add(x));
@@ -3652,6 +4522,15 @@ function applyBackup(d,replace){
     Object.entries(d.srs).forEach(([id,rec])=>{
       if(!srs[id] || (rec.last||"")>(srs[id].last||"")) srs[id]=rec;
     });
+    if(d.diary.length){
+      const map=new Map(diary.map(e=>[e.date,e]));
+      d.diary.forEach(e=>{
+        const prev=map.get(e.date);
+        if(!prev || (e.updatedAt||"")>(prev.updatedAt||"")) map.set(e.date,e);
+      });
+      diary=[...map.values()].sort((a,b)=>b.date.localeCompare(a.date));
+    }
+    kataBest=Math.max(kataBest,d.kataBest||0);
   }
   store.set("jv-known",[...known]);
   store.set("jv-weak",[...uweak]);
@@ -3659,15 +4538,26 @@ function applyBackup(d,replace){
   store.set("jv-xp",xp);
   store.set("jv-quests",quests);
   store.set("jv-srs",srs);
+  store.set("jv-diary",diary);
+  store.set("jv-kata-best",kataBest);
   syncDailyRollover();
   $("bkOut").value=backupCode();
-  $("bkMsg").textContent=`✓ 還原咗：記熟 ${known.size} 個、弱點 ${uweak.size} 個、連續 ${streak.count||0} 日、SRS ${Object.keys(srs).length} 字。`;
+  $("bkMsg").textContent=`✓ 還原咗：記熟 ${known.size} 個、弱點 ${uweak.size} 個、連續 ${streak.count||0} 日、SRS ${Object.keys(srs).length} 字、日記 ${diary.length} 篇。`;
   renderAll();
 }
 $("bkOpen").onclick=openBackup;
 $("bkClose").onclick=()=>{$("bk").hidden=true;};
 $("bk").onclick=e=>{if(e.target===$("bk")) $("bk").hidden=true;};
-document.addEventListener("keydown",e=>{if(e.key==="Escape" && !$("bk").hidden) $("bk").hidden=true;});
+document.addEventListener("click",e=>{
+  const pop=$("tokPop");
+  if(pop && !pop.hidden && !pop.contains(e.target) && !e.target.closest(".tok")) closeTokPop();
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    if(!$("bk").hidden) $("bk").hidden=true;
+    if($("tokPop") && !$("tokPop").hidden) closeTokPop();
+  }
+});
 $("bkCopy").onclick=()=>{
   const t=$("bkOut");t.focus();t.select();
   const ok=()=>{$("bkMsg").textContent="✓ 已複製。貼去 Notes、Email 或者對話度存低。";};
