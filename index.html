@@ -5293,18 +5293,132 @@ function renderCards(list){
 }
 
 /* ---------- AI 練習 HUB (AI 聊聊 ROLEPLAY + AI 跟讀 SCORING) ---------- */
-let speechRec=null, micActive=false;
-function stopSpeechRec(){
-  micActive=false;
-  if(speechRec){try{speechRec.abort();}catch(e){} speechRec=null;}
+let speechRec=null, mediaRec=null, mediaStream=null, mediaChunks=[], micTimer=null, micActive=false, micBusy=false, micCancelled=false, micMode="browser";
+function cleanupMediaStream(){
+  if(micTimer){clearTimeout(micTimer);micTimer=null;}
+  if(mediaStream){try{mediaStream.getTracks().forEach(t=>t.stop());}catch(e){} mediaStream=null;}
+  mediaRec=null; mediaChunks=[];
 }
-function startJaRecognition(onResult,onStateChange){
+function stopSpeechRec(){
+  micCancelled=true; micActive=false; micBusy=false;
+  if(speechRec){try{speechRec.abort();}catch(e){} speechRec=null;}
+  if(mediaRec && mediaRec.state!=="inactive"){try{mediaRec.stop();}catch(e){}}
+  cleanupMediaStream();
+}
+function finishSpeechRec(){
+  if(mediaRec && mediaRec.state==="recording"){
+    micCancelled=false;
+    try{mediaRec.stop();}catch(e){stopSpeechRec();}
+    return;
+  }
+  if(speechRec){try{speechRec.stop();}catch(e){stopSpeechRec();} return;}
+  stopSpeechRec();
+}
+function blobToBase64(blob){
+  return new Promise((resolve,reject)=>{
+    const r=new FileReader();
+    r.onloadend=()=>{
+      const s=String(r.result||"");
+      const i=s.indexOf(",");
+      resolve(i>=0?s.slice(i+1):s);
+    };
+    r.onerror=()=>reject(new Error("讀取錄音失敗"));
+    r.readAsDataURL(blob);
+  });
+}
+async function transcribeJaWithGemini(blob,targetHint){
+  const key=getGeminiKey();
+  if(!key) throw new Error("未設定 API Key");
+  const b64=await blobToBase64(blob);
+  const mimeType=(blob.type||"audio/webm").split(";")[0]||"audio/webm";
+  const hintLine=targetHint?`\nContext (expected Japanese sentence for reference only; transcribe ONLY what the speaker actually said, even if partial or wrong): ${targetHint}`:"";
+  const prompt=`Listen to this short Japanese learner audio clip and transcribe ONLY what the speaker actually said in Japanese (using natural kana/kanji as spoken).${hintLine}
+Rules:
+- Do NOT translate, explain, or invent words that were not spoken.
+- If silent, unintelligible, or background noise only, return {"transcript":""}.
+Respond strictly as valid JSON (no markdown fences): {"transcript":"..."}`;
+  const resp=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+encodeURIComponent(key),{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      contents:[{parts:[{inlineData:{mimeType,data:b64}},{text:prompt}]}],
+      generationConfig:{temperature:0,responseMimeType:"application/json"}
+    })
+  });
+  if(!resp.ok) throw new Error("HTTP "+resp.status);
+  const data=await resp.json();
+  const raw=data?.candidates?.[0]?.content?.parts?.[0]?.text||"";
+  const parsed=JSON.parse(raw.replace(/^```json\s*|\s*```$/g,"").trim());
+  return (parsed&&parsed.transcript?String(parsed.transcript):"").trim();
+}
+function startJaRecognition(onResult,onStateChange,opts){
+  if(micBusy) return false;
+  if(getGeminiKey() && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder!=="undefined"){
+    stopSpeechRec();
+    micCancelled=false; micMode="gemini";
+    navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+      if(micCancelled){try{stream.getTracks().forEach(t=>t.stop());}catch(e){} return;}
+      const mimes=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus"];
+      const chosenMime=(typeof MediaRecorder.isTypeSupported==="function") ? (mimes.find(m=>MediaRecorder.isTypeSupported(m))||"") : "";
+      const rec=chosenMime ? new MediaRecorder(stream,{mimeType:chosenMime}) : new MediaRecorder(stream);
+      mediaRec=rec; mediaStream=stream; mediaChunks=[];
+      rec.ondataavailable=e=>{if(e.data && e.data.size>0) mediaChunks.push(e.data);};
+      rec.onstop=async ()=>{
+        const chunks=mediaChunks.slice();
+        const mtype=(rec&&rec.mimeType)||chosenMime||"audio/webm";
+        cleanupMediaStream();
+        micActive=false;
+        if(micCancelled || !chunks.length){
+          micBusy=false;
+          if(onStateChange) onStateChange(false);
+          return;
+        }
+        const blob=new Blob(chunks,{type:mtype});
+        if(blob.size<600){
+          micBusy=false;
+          if(onStateChange) onStateChange(false);
+          toast("錄音太短，撳一下開始，講完一句再撳 ⏹");
+          return;
+        }
+        micBusy=true;
+        if(onStateChange) onStateChange(false);
+        try{
+          const txt=await transcribeJaWithGemini(blob,opts&&opts.targetHint);
+          micBusy=false;
+          if(onStateChange) onStateChange(false);
+          if(micCancelled) return;
+          if(txt) onResult(txt);
+          else toast("聽唔清楚你講咩，試吓貼近啲咪高峰再講一次");
+        }catch(err){
+          micBusy=false;
+          if(onStateChange) onStateChange(false);
+          toast("Gemini 語音辨識失敗（"+((err&&err.message)||"error")+"），請喺「更多」測試 API Key 或直接打字");
+        }
+      };
+      micActive=true;
+      if(onStateChange) onStateChange(true);
+      toast("🎙 錄緊音…講完再撳一下 ⏹ 送出辨識");
+      rec.start();
+      micTimer=setTimeout(()=>{if(micActive && mediaRec && mediaRec.state==="recording") finishSpeechRec();},12000);
+    }).catch(err=>{
+      cleanupMediaStream();
+      micActive=false; micBusy=false;
+      if(onStateChange) onStateChange(false);
+      if(err && (err.name==="NotAllowedError"||err.name==="PermissionDeniedError")){
+        toast("未授權咪高峰權限，請喺瀏覽器允許使用咪高峰，或直接打字輸入");
+      } else {
+        toast("開唔到咪高峰（"+((err&&err.name)||"mic")+"），請檢查咪高峰或直接打字");
+      }
+    });
+    return true;
+  }
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){
-    toast("呢個瀏覽器唔支援廣東話／日文語音辨識（可用 iOS Safari / Chrome，或直接打字輸入）");
+    toast("呢個瀏覽器唔支援內置語音辨識，去「更多」貼上 Gemini API Key 可用 AI 錄音，或直接打字輸入");
     return false;
   }
   stopSpeechRec();
+  micMode="browser";
   try{
     const rec=new SR();
     rec.lang="ja-JP";
@@ -5321,7 +5435,11 @@ function startJaRecognition(onResult,onStateChange){
     rec.onerror=e=>{
       micActive=false; speechRec=null;
       if(onStateChange) onStateChange(false);
-      toast("語音辨識唔清楚或被拒（"+(e.error||"mic")+"），可以直接打字試");
+      const err=e&&e.error||"mic";
+      if(err==="network") toast("此瀏覽器連唔到內置語音伺服器（network）。去「更多 → AI 設定」貼上 Gemini API Key 可改用 AI 錄音，或用 Chrome／Safari／直接打字");
+      else if(err==="not-allowed"||err==="service-not-allowed") toast("未授權咪高峰權限，請喺瀏覽器允許咪高峰，或直接打字");
+      else if(err==="no-speech") toast("聽唔到聲音，試吓貼近啲咪高峰再講一次");
+      else toast("語音辨識唔清楚或被拒（"+err+"），可以直接打字試");
     };
     rec.onend=()=>{
       micActive=false; speechRec=null;
@@ -5378,7 +5496,10 @@ Respond strictly as valid JSON (no markdown fences) with keys:
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.7,responseMimeType:"application/json"}})
     });
-    if(!resp.ok) throw new Error("HTTP "+resp.status);
+    if(!resp.ok){
+      toast("Gemini 連線失敗（HTTP "+resp.status+"），暫用內置劇本；可去「更多」測試 Key");
+      throw new Error("HTTP "+resp.status);
+    }
     const data=await resp.json();
     const raw=data?.candidates?.[0]?.content?.parts?.[0]?.text||"";
     const parsed=JSON.parse(raw.replace(/^```json\s*|\s*```$/g,"").trim());
@@ -5594,8 +5715,8 @@ function renderAIHub(){
             </button>`).join("")}
           </div>`:""}
         <div class="chat-bar">
-          <button class="mic-btn ${micActive?"recording":""}" id="chatMic" aria-label="語音輸入日文" title="撳掣講日文">🎤</button>
-          <input type="text" id="chatInput" value="${escAttr(chatSt.draft)}" placeholder="用日文講／打字回覆（支援假名或漢字）…">
+          <button class="mic-btn ${micActive?"recording":""}" id="chatMic" aria-label="語音輸入日文" title="撳掣講日文" ${micBusy?"disabled":""}>${micBusy?"⏳":micActive?"⏹":"🎤"}</button>
+          <input type="text" id="chatInput" value="${escAttr(chatSt.draft)}" placeholder="${micBusy?"⏳ Gemini 辨識緊你嘅日文…":"用日文講／打字回覆（支援假名或漢字）…"}">
           <button class="btn start-btn" id="chatSend" style="min-height:42px;padding:8px 14px" ${chatSt.busy?"disabled":""}>送出</button>
         </div>`;
       wrap.append(shell);
@@ -5613,7 +5734,8 @@ function renderAIHub(){
       inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();sendChatMessage(inp.value);}};
       $("chatSend").onclick=()=>sendChatMessage(inp.value);
       $("chatMic").onclick=()=>{
-        if(micActive){stopSpeechRec();renderAIHub();return;}
+        if(micBusy) return;
+        if(micActive){finishSpeechRec();renderAIHub();return;}
         startJaRecognition(txt=>{
           chatSt.draft=txt;
           renderAIHub();
@@ -5668,8 +5790,9 @@ function renderAIHub(){
         <button class="chip" id="shSlow">🐢 0.6x 慢速</button>
       </div>
       <div class="btns" style="margin-top:4px">
-        <button class="btn start-btn ${micActive?"recording":""}" id="shMicBtn">${micActive?"⏹ 聆聽中…講完即自動評分":"🎤 開始跟讀評分"}</button>
+        <button class="btn start-btn ${micActive?"recording":""}" id="shMicBtn" ${micBusy?"disabled":""}>${micBusy?"⏳ Gemini 辨識緊你嘅發音…":micActive?(micMode==="gemini"?"⏹ 錄音中…講完再撳一下評分":"⏹ 聆聽中…講完即自動評分"):"🎤 開始跟讀評分"}</button>
       </div>
+      <div style="text-align:center;font-size:12px;color:var(--muted)">${getGeminiKey()?"✨ 已啟用 Gemini AI 錄音（唔受瀏覽器 network 錯誤影響）：撳一下開始，講完再撳一下評分":"🎙 瀏覽器語音模式（如遇 network 錯誤，去「更多」貼上 Gemini Key 即轉用 AI 錄音）"}</div>
       <div class="chat-bar" style="border-top:1px dashed var(--line);padding-top:10px">
         <input type="text" id="shManual" value="${escAttr(shSt.spoken)}" placeholder="（如瀏覽器冇咪，亦可貼上／打日文假名評分）">
         <button class="btn plain" id="shManualGo" style="min-height:40px;padding:6px 12px">評分</button>
@@ -5702,8 +5825,9 @@ function renderAIHub(){
     $("shDemo").onclick=()=>speak(plainJp(item.jp));
     $("shSlow").onclick=()=>speak(plainJp(item.jp),true);
     $("shMicBtn").onclick=()=>{
-      if(micActive){stopSpeechRec();renderAIHub();return;}
-      startJaRecognition(txt=>evaluate(txt),()=>renderAIHub());
+      if(micBusy) return;
+      if(micActive){finishSpeechRec();renderAIHub();return;}
+      startJaRecognition(txt=>evaluate(txt),()=>renderAIHub(),{targetHint:plainJp(item.jp)});
     };
     $("shManualGo").onclick=()=>{
       const val=$("shManual").value.trim();
@@ -6170,12 +6294,13 @@ function renderMore(){
         <b style="font-family:var(--jp-serif);font-size:17px">AI 設定（Gemini API Key）</b>
         <span class="gbadge" id="gemStat">${hasKey?"✓ 已設定 Key":"未設定（用內置劇本）"}</span>
       </div>
-      <p style="margin:0;font-size:13px;color:var(--muted)">貼上你嘅 Gemini API Key（只會存喺呢部機 <code>jv-gemini-key</code>，唔會跟隨備份碼匯出），即可解鎖「AI 聊聊」無限輪動態對話及即時粵語點評。</p>
+      <p style="margin:0;font-size:13px;color:var(--muted)">貼上你嘅 Gemini API Key（只會存喺呢部機 <code>jv-gemini-key</code>，唔會跟隨備份碼匯出），即可解鎖「AI 聊聊」無限輪動態對話及「AI 錄音辨識」（同時解決部分瀏覽器 <code>SpeechRecognition network</code> 錯誤）。</p>
       <div class="row">
         <input type="password" id="gemKeyInput" value="${escAttr(getGeminiKey())}" placeholder="貼上 AIza... Gemini API Key" style="flex:1;min-width:180px;border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);border-radius:8px;padding:9px 12px;font:inherit">
       </div>
       <div class="btns" style="justify-content:flex-start">
         <button class="btn start-btn" id="gemSave">儲存 Key</button>
+        <button class="btn plain" id="gemTest">測試連線</button>
         <button class="btn no" id="gemClear">清除 Key</button>
       </div>
     </section>
@@ -6199,6 +6324,31 @@ function renderMore(){
     if(!k){toast("請先貼上 Gemini API Key");return;}
     setGeminiKey(k); sfx.ok(); toast("✓ Gemini API Key 已儲存於本機");
     renderMore();
+  };
+  $("gemTest").onclick=async ()=>{
+    const k=$("gemKeyInput").value.trim()||getGeminiKey();
+    if(!k){toast("請先貼上 Gemini API Key 再測試");return;}
+    const btn=$("gemTest");
+    btn.disabled=true; btn.textContent="測試緊…";
+    try{
+      const resp=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+encodeURIComponent(k),{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({contents:[{parts:[{text:"Say OK"}]}],generationConfig:{maxOutputTokens:8}})
+      });
+      if(resp.ok){
+        sfx.ok();
+        toast("✓ Gemini API Key 連線成功！可以用 AI 聊聊同 AI 錄音");
+      } else {
+        sfx.no();
+        toast("✗ 連線失敗（HTTP "+resp.status+"）— 請檢查 Key 有冇貼錯");
+      }
+    }catch(e){
+      sfx.no();
+      toast("✗ 網絡錯誤，未能連到 Gemini API");
+    }finally{
+      if(document.body.contains(btn)){btn.disabled=false;btn.textContent="測試連線";}
+    }
   };
   $("gemClear").onclick=()=>{
     setGeminiKey(""); $("gemKeyInput").value=""; sfx.tap(); toast("已清除本機 API Key");
